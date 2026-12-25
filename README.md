@@ -14,7 +14,7 @@ Trang web một màn hình hỗ trợ chơi Auto Chess (Dragonest/Drodo). Không
 ## File
 - `data.js`: tướng, tỉ lệ shop, kho, đội hình mẫu. Nguồn ghi ở đầu file.
 - `art/`: chân dung 117 tướng, cắt từ ảnh thẻ trong game; `art/syn/` là biểu tượng tộc hệ từ trang chính thức. Dùng được khi không có mạng.
-- `calc.js`: phần tính toán. Test: `node --test tests/calc.test.js tests/see.test.js tests/sync.test.js` (`tests/frames/` là khung hình thật đã cắt).
+- `calc.js`: phần tính toán. Test: `node --test tests/calc.test.js tests/see.test.js tests/sync.test.js tests/pwa.test.js` (`tests/frames/` là khung hình thật đã cắt).
 - `app.js`, `style.css`, `index.html`: giao diện.
 
 ## Cần biết
@@ -24,6 +24,7 @@ Trang web một màn hình hỗ trợ chơi Auto Chess (Dragonest/Drodo). Không
 - Mốc tộc hệ đọc từ ảnh trong game (S37–S40). Chưa kiểm chứng: Goblin, Spirits, Kira, Mech, Martial Artist, Witcher. Witcher của địch và vật phẩm thêm tộc hệ chưa được tính.
 - Theo dõi trận (nút con mắt, chỉ trên máy tính): app xem hình cửa sổ game qua chia sẻ màn hình của trình duyệt, đọc shop bằng biểu tượng tộc hệ và giá (`see.js`, mẫu trong `see-data.js`), gợi ý Mua/Tùy/Bỏ và tự cộng số bản khi thẻ biến mất cùng lúc vàng giảm đúng giá. Hình chỉ xử lý trong máy. Điều khoản Dragonest cấm công cụ bên thứ ba chưa được cho phép, tự cân nhắc khi dùng.
 - Đồng bộ (menu → Đồng bộ): `sync.js` gộp đội hình, `api/sync.mjs` là hàm Vercel lưu vào Upstash Redis. Cần nối kho Redis với project để có `KV_REST_API_URL` và `KV_REST_API_TOKEN`. Kho chỉ giữ dấu băm của mã; dữ liệu tự xóa nếu 400 ngày không dùng.
+- Cài như app: `manifest.webmanifest`, `icons/`, `sw.js` (lưu code và ảnh để mở khi mất mạng). Thêm file code hoặc ảnh mới thì thêm vào danh sách trong `sw.js`; `tests/pwa.test.js` báo nếu thiếu.
 - Màn sửa đội hình: danh sách tướng xếp theo Giá (cũng là phẩm), Tộc, Hệ hoặc Gợi ý; trong mỗi nhóm xếp tiếp theo giá, tộc, hệ. Chạm tên đội ở trên để đổi tên, cấp roll, ghi chú, về bàn mẫu hoặc xóa.
 - Nút Talent hiện sẵn nhánh nên chọn ở mốc kế tiếp. App không biết bạn đang ở vòng mấy nên không tự chọn thay, vì chọn sớm sẽ làm sai tỉ lệ shop và giá mua.
 - Mỗi đội hình có một bàn cờ hoàn chỉnh, không đổi theo cấp. Xếp trong màn Sửa đội hình. Thay đổi ở màn chính chỉ tính cho trận đang chơi, trừ khi bấm Lưu bàn này vào đội hình.

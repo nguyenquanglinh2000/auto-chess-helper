@@ -952,4 +952,5 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
 
   render();
   sync();
+  if (isSecureContext) navigator.serviceWorker?.register('sw.js').catch(() => {}); // mở được khi mất mạng
 }
