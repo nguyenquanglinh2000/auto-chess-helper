@@ -83,7 +83,8 @@
     refresh(S.db);
     S.v = 7;
   }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* trình duyệt chặn lưu */ } };
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* trình duyệt chặn lưu */ } };
+  const save = () => { store(); if (S.sync && dirty()) syncSoon(); }; // thao tác trong trận không gọi server
   const db = () => S.db || DATA;
   const editDb = () => (S.db ||= clone(DATA));
   const comp = () => S.comps.find((c) => c.id === S.compId) || S.comps[0];
@@ -647,7 +648,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   }
 
   // Dữ liệu game
-  const TABS = { pieces: 'Tướng', odds: 'Tỉ lệ', rules: 'Luật', io: 'Sao lưu', help: 'Cách dùng' };
+  const TABS = { pieces: 'Tướng', odds: 'Tỉ lệ', rules: 'Luật', io: 'Đồng bộ', help: 'Cách dùng' };
   const tabs = (on) => `<div class="tabs">${Object.entries(TABS).map(([k, t]) => `<button data-tab="${k}" class="${k === on ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const goTab = (e) => { const t = e.target.closest('[data-tab]')?.dataset.tab; if (t) { data(t); return true; } return false; };
   $('menu').onclick = () => data('pieces');
@@ -669,6 +670,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       const li = (h, t) => `<div class="row"><span><b>${h}</b><br><span class="dim">${t}</span></span></div>`;
       sheet('Cách dùng', `${tabs(tab)}<h3>Khi mua và bán</h3>${li('Chạm quân trên bàn', 'Mua thêm 1 bản. Chạm nhầm thì bấm mũi tên hoàn tác.')}${li('Nhấn giữ quân trên bàn', 'Địch có thêm 1 bản.')}${li('Dãy cần gom dưới bàn', 'Theo thứ tự ưu tiên. ♛ là chủ lực, "Sau" là để cuối trận.')}
         <h3>Theo dõi trận (trên máy tính)</h3>${li('Nút hình con mắt', 'Chọn cửa sổ game, app tự đọc shop, vòng, cấp, vàng và ghi Mua, Tùy, Bỏ cho từng tướng. Bấm lại để tắt.')}${li('Tự cộng số bản', 'Khi thẻ biến mất và vàng giảm đúng giá. Bán quân thì vẫn phải bớt bằng tay.')}
+        <h3>Nhiều máy</h3>${li('Bảng Đồng bộ', 'Tạo mã trên một máy, nhập mã đó ở máy kia. Đội hình tự cập nhật khi mở app, trận đang chơi thì không.')}
         <h3>Khi xếp bàn</h3>${li('Kéo quân', 'Từ dãy dưới lên bàn để thêm, sang ô khác để đổi chỗ, ra ngoài để bỏ. Trong lúc kéo, dải tộc hệ hiện sẵn mốc được hoặc mất.')}${li('Dấu + trên tướng', 'Đưa con này lên bàn là tộc hệ đó lên mốc 3 quân trở lên.')}${li('Chạm một tộc hệ', 'Sáng các quân thuộc tộc đó và lọc ra tướng còn thêm được.')}
         <h3>Vạch của tộc hệ</h3>${li('Vàng đặc', 'Mốc đang có với quân trong tay.')}${li('Viền vàng', 'Sẽ có khi mua đủ quân trên bàn.')}${li('Xám', 'Bàn này chưa tới mốc đó.')}`, goTab);
     } else if (tab === 'odds') {
@@ -698,13 +700,14 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       });
     } else {
       let sure = false;
-      sheet(title, `${tabs(tab)}<p>Sao chép đoạn dưới để chuyển đội hình và dữ liệu sang máy khác.</p><textarea id="ioOut" readonly aria-label="Dữ liệu xuất">${esc(JSON.stringify({ comps: S.comps, db: S.db }))}</textarea><div class="acts"><button class="primary" data-copy>Sao chép</button></div>
+      sheet(title, `${tabs(tab)}<div id="syncBox">${syncHtml()}</div><h3>Sao lưu bằng tay</h3><p>Sao chép đoạn dưới để chuyển đội hình và dữ liệu sang máy khác.</p><textarea id="ioOut" readonly aria-label="Dữ liệu xuất">${esc(JSON.stringify({ comps: S.comps, db: S.db }))}</textarea><div class="acts"><button class="primary" data-copy>Sao chép</button></div>
         <h3>Nhập dữ liệu</h3><textarea id="ioIn" aria-label="Dữ liệu nhập" placeholder="Dán đoạn đã sao chép vào đây"></textarea><div class="acts"><button data-import>Nhập, thay dữ liệu hiện tại</button></div><p id="ioMsg"></p>
         ${S.db ? '<h3>Dữ liệu gốc</h3><div class="acts"><button data-base>Bỏ các chỉnh sửa, về dữ liệu gốc</button></div>' : ''}`,
       async (e) => {
         if (goTab(e)) return;
         const t = e.target.closest('button');
         if (!t) return;
+        if (t.dataset.sync) return syncTap(t);
         if ('copy' in t.dataset) {
           $('ioOut').select();
           // Mở qua http trong mạng nhà thì clipboard API bị chặn, dùng cách cũ.
@@ -769,6 +772,84 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       save(); data('pieces');
     });
   }
+
+  // ---------- Đồng bộ đội hình giữa các máy bằng mã riêng ----------
+  // S.sync: { code, base: { id: chuỗi so sánh }, db: chuỗi so sánh, at: lần đồng bộ cuối }
+  let syncTimer = 0, syncBusy = false, syncAgain = false, syncMsg = '';
+  const syncSoon = (ms = 2000) => { clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), ms); };
+  const plainDb = (d) => { if (!d) return null; const { synergies, ...x } = d; return x; };
+  const dirty = () => { const now = Sync.snap(S.comps), b = S.sync.base; return Object.keys({ ...now, ...b }).some((k) => now[k] !== b[k]) || Sync.sig(plainDb(S.db)) !== S.sync.db; };
+  async function call(method, code, body) {
+    const r = await fetch('api/sync', { method, headers: { 'x-sync-code': code }, body: body && JSON.stringify(body), cache: 'no-store' });
+    if (r.status === 409) return null;
+    if (r.ok && /json/.test(r.headers.get('content-type') || '')) return r.json();
+    throw new Error({ 404: 'Đồng bộ chỉ chạy trên trang đã đưa lên mạng', 429: 'Đồng bộ quá nhiều lần, thử lại sau 1 phút', 413: 'Dữ liệu quá lớn', 501: 'Đồng bộ chỉ chạy trên trang đã đưa lên mạng', 503: 'Trang chưa nối với kho dữ liệu' }[r.status] || 'Server đang lỗi, thử lại sau');
+  }
+  // Đưa bản trên server vào máy này. Trả về true nếu cần gửi lại bản đã gộp.
+  function takeRemote(data) {
+    const x = check(data), rdb = Sync.sig(plainDb(x.db)), r = Sync.merge(S.sync.base, S.comps, x.comps, COMPS);
+    if (r.comps.length) S.comps = r.comps;
+    S.comps.forEach(oneBoard);
+    if (Sync.sig(plainDb(S.db)) === S.sync.db) { S.db = x.db; refresh(S.db); } // dữ liệu tướng: máy nào sửa sau thì giữ
+    S.sync.base = Sync.snap(x.comps); S.sync.db = rdb;
+    if (!S.comps.some((c) => c.id === S.compId)) S.compId = S.comps[0].id;
+    if (r.copies.length) syncMsg = `Hai máy cùng sửa ${r.copies.length} đội, đã giữ cả hai bản`;
+  }
+  // force: bấm tay trong bảng Đồng bộ. Khi đang mở bảng khác hoặc kéo quân thì chờ, tránh đổi dữ liệu dưới tay người dùng.
+  const occupied = () => press || ($('sheet').open && !$('syncBox'));
+  async function sync() {
+    if (!S.sync) return;
+    if (syncBusy) { syncAgain = true; return; }
+    if (occupied()) return syncSoon(3000);
+    syncBusy = true; syncMsg = '';
+    const { code } = S.sync;
+    try {
+      for (let turn = 0; turn < 4; turn++) {
+        const got = await call('GET', code);
+        if (S.sync?.code !== code) return;
+        if (occupied()) { syncAgain = true; return; }
+        if (got.ver) takeRemote(got.data);
+        else { S.sync.base = {}; S.sync.db = 'chưa có'; } // server chưa có gì: gửi bản máy này lên
+        store();
+        if (!dirty()) break;
+        const base = Sync.snap(S.comps), dbSig = Sync.sig(plainDb(S.db));
+        const sent = await call('POST', code, { ver: got.ver, data: { comps: S.comps, db: plainDb(S.db) } });
+        if (S.sync?.code !== code) return;
+        if (sent) { S.sync.base = base; S.sync.db = dbSig; break; } // null: máy khác vừa ghi, đọc lại rồi gộp
+        if (turn === 3) throw new Error('Máy khác đang ghi liên tục, thử lại sau');
+      }
+      S.sync.at = Date.now(); store();
+      if (!$('sheet').open) render();
+    } catch (e) { syncMsg = `<span class="err">${esc(e instanceof TypeError ? 'Không có mạng, sẽ thử lại sau' : e.message)}</span>`; } finally {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; syncSoon(); }
+      if ($('syncBox')) { $('syncBox').innerHTML = syncHtml(); const o = $('ioOut'); if (o) o.value = JSON.stringify({ comps: S.comps, db: S.db }); }
+    }
+  }
+  function syncHtml() {
+    const s = S.sync;
+    return s ? `<p>Đang đồng bộ đội hình. Nhập mã này trên máy khác để dùng chung:</p><p class="code">${Sync.showCode(s.code)}</p><p class="dim">Ai có mã đều xem và sửa được, đừng cho người lạ. Trận đang chơi không đồng bộ.</p>
+      <div class="acts"><button class="primary" data-sync="copy">Sao chép mã</button><button data-sync="now">Đồng bộ ngay</button><button data-sync="off">Tắt trên máy này</button></div><p id="syncMsg">${syncBusy ? 'Đang đồng bộ…' : syncMsg || (s.at ? `Đã đồng bộ lúc ${new Date(s.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : '')}</p>`
+      : `<p>Dùng chung đội hình giữa điện thoại và máy tính bằng một mã riêng, không cần tài khoản.</p><div class="acts"><button class="primary" data-sync="new">Tạo mã mới</button></div>
+      <label>Đã có mã từ máy khác<input id="syncIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="acts"><button data-sync="join">Dùng mã này</button></div>${S.db ? '<p class="dim">Máy này có sửa thông tin tướng. Dùng mã có sẵn sẽ thay phần sửa đó bằng bản của mã.</p>' : ''}<p id="syncMsg">${syncMsg}</p>`;
+  }
+  async function syncTap(t) {
+    const k = t.dataset.sync, say = (x) => { $('syncMsg').innerHTML = x; };
+    if (k === 'copy') { let ok = false; try { await navigator.clipboard.writeText(Sync.showCode(S.sync.code)); ok = true; } catch { /* trình duyệt chặn */ } t.textContent = ok ? 'Đã sao chép' : 'Hãy chép bằng tay'; return; }
+    if (k === 'off') { S.sync = null; syncMsg = 'Đã tắt. Đội hình vẫn còn trên máy này.'; store(); $('syncBox').innerHTML = syncHtml(); return; }
+    if (k === 'now') { say('Đang đồng bộ…'); return sync(); }
+    const code = k === 'new' ? Sync.newCode() : Sync.readCode($('syncIn').value);
+    if (!code) return say('<span class="err">Mã phải đủ 16 ký tự</span>');
+    t.disabled = true; say('Đang kiểm tra…');
+    try {
+      const got = await call('GET', code); // thử trước để không bật khi trang chưa sẵn sàng
+      if (k === 'join' && !got.ver) throw new Error('Không thấy dữ liệu của mã này, kiểm tra lại từng ký tự');
+      S.sync = { code, base: {}, db: Sync.sig(plainDb(S.db)), at: 0 }; store(); // vào mã có sẵn thì lấy dữ liệu tướng của mã đó
+      await sync();
+    } catch (e) { t.disabled = false; say(`<span class="err">${esc(e instanceof TypeError ? 'Không có mạng' : e.message)}</span>`); }
+  }
+  addEventListener('online', () => sync());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 
   // ---------- Theo dõi trận: xem hình cửa sổ game, không chạm vào game ----------
   const W = { on: false, r: {}, shop: null, gold: null, round: null, note: '', ask: null, track: {}, lv: [0, 0], fail: 0 };
@@ -870,4 +951,5 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   awake();
 
   render();
+  sync();
 }
