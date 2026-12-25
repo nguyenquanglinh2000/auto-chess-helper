@@ -18,12 +18,12 @@ test('tỉ lệ shop mỗi cấp cộng đúng 100%', () => {
   for (const row of Object.values(DATA.odds)) assert.equal(row.reduce((a, b) => a + b), 100);
 });
 
-test('cấm Insectoid tốn 8G với 2 tướng 3G và 2 tướng 4G', () => {
+test('cấm Insectoid tốn 8$ với 2 tướng 3$ và 2 tướng 4$', () => {
   assert.equal(C.banCost(DATA, match(), 'Insectoid'), 8);
   assert.deepEqual(DATA.pieces.filter((p) => C.inGroup(p, 'Insectoid')).map((p) => p.cost), [3, 3, 4, 4]);
 });
 
-test('giá cấm khớp nguồn 10/2025 ở các nhóm ít đổi, trước và sau khi lộ 5G', () => {
+test('giá cấm khớp nguồn 10/2025 ở các nhóm ít đổi, trước và sau khi lộ 5$', () => {
   const cases = { Dwarf: [2, 4], Civet: [2, 4], Human: [14, 16], Cave: [10, 14], Pandaman: [10, 10], Feathered: [20, 24] };
   for (const [g, [lo, hi]] of Object.entries(cases)) {
     assert.equal(C.banCost(DATA, match(), g), lo, g);
@@ -39,7 +39,7 @@ test('tổng xác suất mọi tướng cùng giá bằng tỉ lệ của giá �
   }
 });
 
-test('5G: 10 tướng đã lộ chia nhau đúng tỉ lệ 5G', () => {
+test('5$: 10 tướng đã lộ chia nhau đúng tỉ lệ 5$', () => {
   const legends = allLegends.filter((id) => P[id].inShop !== false).slice(0, 10);
   const m = match({ level: 9, legends });
   near(legends.reduce((s, id) => s + C.slotChance(DATA, m, P[id]), 0), 0.03);
@@ -187,7 +187,7 @@ test('tướng ghép được: không có quân trên bàn, đều có lý do gh
   assert.equal(f[0].p.id, 'razorclaw', 'tướng đang có mà chưa lên bàn phải đứng đầu');
 });
 
-test('talent: Elite Forces tính như cao hơn 1 cấp, Honor the Worthy giảm 1G tướng đang có', () => {
+test('talent: Elite Forces tính như cao hơn 1 cấp, Honor the Worthy giảm 1$ tướng đang có', () => {
   const a = C.slotChance(DATA, match({ level: 7, talent: { 15: 1 } }), P.venom), b = C.slotChance(DATA, match({ level: 8 }), P.venom);
   near(a, b);
   near(C.slotChance(DATA, match({ level: 16 }), P.venom), C.slotChance(DATA, match({ level: 12 }), P.venom));

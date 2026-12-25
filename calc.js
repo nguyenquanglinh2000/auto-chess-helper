@@ -28,7 +28,7 @@
       .filter((p) => !(ban && inGroup(p, ban)) && !maxed(m, p))
       .reduce((s, p) => s + left(db, m, p), 0);
     if (cost !== 5) return count(pieces);
-    // Mỗi trận chỉ có 10 tướng 5G: tính con đã lộ, phần chưa lộ coi như chưa ai lấy.
+    // Mỗi trận chỉ có 10 tướng 5$: tính con đã lộ, phần chưa lộ coi như chưa ai lấy.
     const known = pieces.filter((p) => m.legends.includes(p.id));
     const unknown = Math.max(0, Math.min(LEGENDS_PER_MATCH, pieces.length) - known.length);
     return count(known) + unknown * mid(db.pool[5]);
@@ -37,7 +37,7 @@
   // Elite Forces: ra tướng như cao hơn 1 cấp. Bảng tỉ lệ chỉ có tới cấp 12, cao hơn dùng số của cấp 12.
   const oddsAt = (db, m, level) => db.odds[Math.min(12, level + (m.talent?.[15] === 1 ? 1 : 0))];
 
-  // Honor the Worthy: tướng đang có thì mua rẻ hơn 1G.
+  // Honor the Worthy: tướng đang có thì mua rẻ hơn 1$.
   const buyGold = (m, p, n) => n * p.cost - (m.talent?.[15] === 0 ? Math.max(0, n - (m.own[p.id] ? 0 : 1)) : 0);
 
   // Xác suất MỘT ô shop ra tướng p.
@@ -78,13 +78,13 @@
       rollGold: shops * ROLL_COST,
       buyGold: buyGold(m, p, n),
       // out: chắc chắn không đủ; tight: chỉ đủ nếu kho trận này nhiều
-      // noShop: tướng không bán trong shop (Undead, Pandaman 4G)
+      // noShop: tướng không bán trong shop (Undead, Pandaman 4$)
       status: n === 0 ? 'done' : p.inShop === false ? 'noShop' : high < n ? 'out' : low < n ? 'tight' : 'ok',
       hiddenLegend: p.cost === 5 && !m.legends.includes(p.id),
     };
   }
 
-  // Giá cấm: 2G mỗi tướng của nhóm, không tính tướng 5G chưa lộ.
+  // Giá cấm: 2$ mỗi tướng của nhóm, không tính tướng 5$ chưa lộ.
   function banCost(db, m, group) {
     return 2 * db.pieces.filter((p) => !p.hidden && inGroup(p, group)
       && (p.cost !== 5 || m.legends.includes(p.id))).length;
@@ -209,7 +209,7 @@
       .filter((x) => x.from !== x.to).sort((a, b) => (b.to - b.from) - (a.to - a.from));
   }
 
-  // Xếp tướng theo giá, rồi tộc, rồi hệ, rồi tên. Giá vàng cũng là phẩm (1G trắng ... 5G cam).
+  // Xếp tướng theo giá, rồi tộc, rồi hệ, rồi tên. Giá vàng cũng là phẩm (1$ trắng ... 5$ cam).
   const word = (x) => x.join() || '~';
   const byCost = (x, y) => x.cost - y.cost || word(x.race).localeCompare(word(y.race)) || word(x.cls).localeCompare(word(y.cls)) || x.name.localeCompare(y.name);
   // Chia nhóm theo mode cost | race | cls: [{ key, list }]. Tướng hai tộc nằm ở cả hai nhóm, không có thì vào nhóm ''.
@@ -246,9 +246,9 @@
     return {
       // Mốc 5 nguồn luôn dặn nhìn bài đầu trận, nên tính theo tướng đang có.
       5: pairs >= 2 ? { side: 0, why: `Đã có ${pairs} tướng cần gom lên 2★`, src: false } : { side: 1, why: 'Chưa có 2 tướng cần gom lên 2★', src: false },
-      15: cheap ? tip(15, 0, 'Đội này gom nhiều tướng 1G, 2G') : tip(15, 1, 'Đội này cần tướng giá cao'),
+      15: cheap ? tip(15, 0, 'Đội này gom nhiều tướng 1$, 2$') : tip(15, 1, 'Đội này cần tướng giá cao'),
       25: tip(25, 0, 'Đang thua nhiều thì đổi sang Cocoon'),
-      35: bigLate ? tip(35, 0, 'Còn tướng 4G, 5G cần lên 3★') : tip(35, 1, 'Lên quá cấp 10 để thêm tộc hệ'),
+      35: bigLate ? tip(35, 0, 'Còn tướng 4$, 5$ cần lên 3★') : tip(35, 1, 'Lên quá cấp 10 để thêm tộc hệ'),
     };
   }
 

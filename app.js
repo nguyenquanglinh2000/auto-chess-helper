@@ -83,6 +83,12 @@
     refresh(S.db);
     S.v = 7;
   }
+  // Đơn vị vàng đổi từ G sang $: sửa ghi chú đã lưu
+  if (S.v < 8) {
+    for (const c of S.comps) if (c.note) c.note = c.note.replace(/(\d)G(?![\p{L}\d])/gu, (_, n) => `${n}$`);
+    refresh(S.db);
+    S.v = 8;
+  }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* trình duyệt chặn lưu */ } };
   const save = () => { store(); if (S.sync && dirty()) syncSoon(); }; // thao tác trong trận không gọi server
   const db = () => S.db || DATA;
@@ -144,7 +150,7 @@
   let sel = null, selComp = null, syn = null; // syn: tộc/hệ đang soi
   // // tướng đang xem ở khung dưới bàn cờ, bỏ chọn khi đổi đội hình
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
-  const face = (p, stars = 0) => `<span class="face" style="--c:var(--c${p.cost})">${esc(initials(p.name))}${/^art\/[a-z0-9-]+\.webp$/.test(p.icon || '') ? `<img src="${esc(p.icon)}" alt="" draggable="false">` : ''}${stars > 1 ? `<u>${'★'.repeat(stars)}</u>` : ''}</span>`;
+  const face = (p, stars = 0) => `<span class="face" data-g="${p.cost}$" style="--c:var(--c${p.cost})">${esc(initials(p.name))}${/^art\/[a-z0-9-]+\.webp$/.test(p.icon || '') ? `<img src="${esc(p.icon)}" alt="" draggable="false">` : ''}${stars > 1 ? `<u>${'★'.repeat(stars)}</u>` : ''}</span>`;
   // Tướng tự thêm hoặc ảnh lỗi thì hiện chữ viết tắt.
   document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
@@ -174,7 +180,7 @@
   const starsOf = (n) => (n >= 9 ? 3 : n >= 3 ? 2 : n ? 1 : 0);
   const goalStar = (c, id) => c.targets[id] || (isLate(c, id) ? 3 : Array.isArray(c.ones) && c.ones.includes(id) ? 1 : 2);
   // Sao cần có: vàng đặc là đã đạt, rỗng là còn thiếu, xanh là để cuối trận.
-  const starRow = (c, id, got = 0) => `<u class="need">${Array.from({ length: goalStar(c, id) }, (_, k) => `<i class="${k < got ? 'got' : k === 2 && isLate(c, id) ? 'late' : ''}">${k < got ? '★' : '☆'}</i>`).join('')}</u>`;
+  const starRow = (c, id, got = 0) => `<u class="need"><s style="color:var(--c${piece(id).cost})">${piece(id).cost}$</s>${Array.from({ length: goalStar(c, id) }, (_, k) => `<i class="${k < got ? 'got' : k === 2 && isLate(c, id) ? 'late' : ''}">${k < got ? '★' : '☆'}</i>`).join('')}</u>`;
   const crown = (c, id) => (isCore(c, id) ? '<s class="crown">♛</s>' : '');
   const role = (c, id) => `${isCore(c, id) ? '♛ Chủ lực, ' : ''}${isLate(c, id) ? '2★ trước, cuối trận 3★' : `cần ${goalStar(c, id)}★`}`.replace(/^c/, 'C');
 
@@ -196,8 +202,8 @@
     const sub = v.blocked ? `Lệnh cấm ${S.match.ban} đang chặn tướng bạn cần`
       : t ? `${map[t.id].name} đang bị tranh: kho còn ${t.low}–${t.high}, cần thêm ${t.need}`
         : !next ? 'Các tướng còn thiếu không bán trong shop'
-          : v.ban && !S.match.fish ? `Cấm khi dư trên 50G. Gom ${map[next.id].name} trước`
-            : v.action === 'level' ? `Giữ 50G lấy lãi, thấy ${map[next.id].name} thì mua`
+          : v.ban && !S.match.fish ? `Cấm khi dư trên 50$. Gom ${map[next.id].name} trước`
+            : v.action === 'level' ? `Giữ 50$ lấy lãi, thấy ${map[next.id].name} thì mua`
               : `Ưu tiên ${map[next.id].name}, còn thiếu ${next.need} bản`;
     return [main[0].toUpperCase() + main.slice(1), sub, v.blocked];
   }
@@ -220,7 +226,7 @@
     $('doBan').innerHTML = v.blocked ? 'Bỏ<br>cấm' : 'Đã<br>cấm';
 
     $('lv').textContent = m.level;
-    $('odds').innerHTML = C.oddsAt(d, m, m.level).map((x, i) => (x ? `<i style="flex:${x};background:var(--c${i + 1})" title="${i + 1}G: ${x}%">${x}</i>` : '')).join('');
+    $('odds').innerHTML = C.oddsAt(d, m, m.level).map((x, i) => (x ? `<i style="flex:${x};background:var(--c${i + 1})" title="${i + 1}$: ${x}%">${x}</i>` : '')).join('');
 
     // Bàn cờ
     const on = board();
@@ -255,7 +261,7 @@
       const star = goalStar(c, p.id), own = m.own[p.id] || 0, t = C.targetInfo(d, m, p, star, { level: Math.max(m.level, c.roll) });
       const line = { done: `Đủ ${star}★`, noShop: 'Không bán trong shop', out: `Không đủ, kho còn ${t.low}–${t.high}`, tight: `Bị tranh, kho còn ${t.low}–${t.high}` }[t.status] || `${pct(t.chance)} ${m.level < c.roll ? `ở cấp ${c.roll}` : 'mỗi shop'}`;
       const step = (k, label, n, max) => `<div class="stp"><button data-do="${k}-" ${n ? '' : 'disabled'} aria-label="Bớt 1 bản ${label}">−</button><span>${label}<b>${n}</b></span><button data-do="${k}+" ${n >= max ? 'disabled' : ''} aria-label="Thêm 1 bản ${label}">+</button></div>`;
-      $('panel').innerHTML = `${face(p, starsOf(own))}<div class="info"><b>${esc(p.name)}</b>${key || c.targets[p.id] ? `<span>${role(c, p.id)}</span>` : ''}<span class="${troubled.has(p.id) ? 'err' : 'hi'}">${line}</span><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div>
+      $('panel').innerHTML = `${face(p, starsOf(own))}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}$</span></b>${key || c.targets[p.id] ? `<span>${role(c, p.id)}</span>` : ''}<span class="${troubled.has(p.id) ? 'err' : 'hi'}">${line}</span><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div>
         <div class="stps">${step('own', 'Có', own, 9)}${step('seen', 'Địch', m.seen[p.id] || 0, 99)}</div>
         <div class="stps side"><button data-do="sell" ${own ? '' : 'disabled'}>Bán hết</button><button data-do="${key ? 'off' : 'on'}">${key ? 'Bỏ ra' : 'Lên bàn'}</button></div>`;
     }
@@ -269,7 +275,7 @@
     $('ban').classList.toggle('on', !!m.ban);
 const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     $('talent').innerHTML = nx ? `<small>Talent vòng ${nx}</small>${side ? `${DATA.talents[nx][1][0].split(' ')[0]} ▸` : `◂ ${DATA.talents[nx][0][0].split(' ')[0]}`}` : `<small>Talent</small><span class="tl">${[5, 15, 25, 35].map((r) => `<i class="${m.talent[r] === undefined ? '' : 'on'}">${m.talent[r] === undefined ? '·' : m.talent[r] ? '▸' : '◂'}</i>`).join('')}</span>`;
-    $('legends').innerHTML = `<small>5G lộ</small>${m.legends.length}/10`;
+    $('legends').innerHTML = `<small>5$ lộ</small>${m.legends.length}/10`;
   }
 
   // ---------- Thao tác trên bàn: chạm = +1, nhấn giữ = địch +1, kéo = đổi chỗ, kéo ra ngoài = bỏ ----------
@@ -351,7 +357,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     let q = '';
     const list = () => {
       const on = board(), ids = new Set(on.map((x) => x.id)), fit = C.fits(db(), S.match, comp(), on), has = new Set(fit.map((x) => x.p.id));
-      const hit = (p) => `${p.name} ${C.synergies(p).join(' ')} ${p.cost}g`.toLowerCase().includes(q);
+      const hit = (p) => `${p.name} ${C.synergies(p).join(' ')} ${p.cost}$ ${p.cost}g`.toLowerCase().includes(q);
       const tile = (p, note) => `<button class="mem" data-i="${esc(p.id)}">${face(p)}<span>${esc(p.name)}</span><small>${esc(note)}</small></button>`;
       const block = (t, l) => (l.length ? `<h3>${t}</h3><div class="mems">${l.join('')}</div>` : '');
       const f = fit.filter((x) => hit(x.p)), why = (x) => (x.banned ? 'Đang bị cấm' : x.p.inShop === false ? 'Không bán' : x.shared.join(', ') || 'Wizard');
@@ -395,7 +401,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     const groups = [...list, ...[...new Set(d.pieces.filter((p) => !p.hidden).flatMap(C.synergies))].filter((g) => !list.some((x) => x.group === g)).map((g) => ({ group: g, cost: C.banCost(d, m, g), gain: 0, warn: [] }))]
       .filter((x) => x.group === m.ban || C.banCost(d, m, x.group));
     const why = (x) => { const hit = Object.keys(c.targets).filter((i) => map[i] && C.inGroup(map[i], x.group)); return hit.length ? `Chặn ${hit.map((i) => map[i].name).join(', ')}` : x.warn.length ? `Chặn ${x.warn.map((i) => map[i].name).join(', ')}` : x.gain ? `Tướng cần ra nhiều hơn ${num(x.gain * 100)}%` : 'Không giúp gì'; };
-    sheet('Cấm tộc hệ', `<p class="dim">${c.noBan ? 'Nguồn khuyên đội hình này không cấm, để dành vàng lên cấp.' : 'Xếp theo mức lợi. ★ là nhóm nguồn đội hình khuyên cấm.'} Chạm để ghi đã cấm, chạm lại để bỏ.</p>${groups.map((x) => `<button class="row banRow ${x.group === m.ban ? 'on' : ''}" data-g="${esc(x.group)}" aria-pressed="${x.group === m.ban}">${synImg(x.group)}<span><b>${esc(x.group)}${x.group === c.srcBan ? ' ★' : ''}</b><small>${esc(why(x))}</small></span><b>${m.fish ? 0 : x.cost}G</b></button>`).join('')}`,
+    sheet('Cấm tộc hệ', `<p class="dim">${c.noBan ? 'Nguồn khuyên đội hình này không cấm, để dành vàng lên cấp.' : 'Xếp theo mức lợi. ★ là nhóm nguồn đội hình khuyên cấm.'} Chạm để ghi đã cấm, chạm lại để bỏ.</p>${groups.map((x) => `<button class="row banRow ${x.group === m.ban ? 'on' : ''}" data-g="${esc(x.group)}" aria-pressed="${x.group === m.ban}">${synImg(x.group)}<span><b>${esc(x.group)}${x.group === c.srcBan ? ' ★' : ''}</b><small>${esc(why(x))}</small></span><b>${m.fish ? 0 : x.cost}$</b></button>`).join('')}`,
       (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (g) { toggleBan(g); $('sheet').close(); } });
   };
   $('lvUp').onclick = () => setLevel(1);
@@ -437,9 +443,9 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     const step = (key, id, label, n) => `<div class="step"><button data-k="${key}" data-i="${esc(id)}" data-d="-1" aria-label="Bớt ${label}">−</button><span><b>${n}</b>${label}</span><button data-k="${key}" data-i="${esc(id)}" data-d="1" aria-label="Thêm ${label}">+</button></div>`;
     const rows = Object.entries(c.targets).filter(([id]) => map[id]).map(([id, star]) => {
       const p = map[id], t = C.targetInfo(d, m, p, star, { level: v.level });
-      return `<div class="row" style="flex-wrap:wrap">${face(p)}<div style="min-width:170px"><b>${esc(p.name)} ${star}★</b><br><span class="dim">${t.status === 'done' ? 'Đã đủ bản' : t.status === 'noShop' ? 'Không bán trong shop. Có thể lấy bằng Egersis Pact, lời mời Pandaman hoặc Thrill Box.' : `Thiếu ${t.need} bản, kho còn ${t.low}–${t.high}. Mỗi shop ra ${pct(t.chanceLow)}–${pct(t.chanceHigh)}. ${Number.isFinite(t.shops) ? `Trung bình ${num(t.shops)} shop (${num(t.rollGold)}G) và ${t.buyGold}G mua.` : 'Kho không đủ để lên sao này.'}`}</span></div><div class="steps">${step('own', id, 'có', m.own[id] || 0)}${step('seen', id, 'địch', m.seen[id] || 0)}</div></div>`;
+      return `<div class="row" style="flex-wrap:wrap">${face(p)}<div style="min-width:170px"><b>${esc(p.name)} ${star}★</b><br><span class="dim">${t.status === 'done' ? 'Đã đủ bản' : t.status === 'noShop' ? 'Không bán trong shop. Có thể lấy bằng Egersis Pact, lời mời Pandaman hoặc Thrill Box.' : `Thiếu ${t.need} bản, kho còn ${t.low}–${t.high}. Mỗi shop ra ${pct(t.chanceLow)}–${pct(t.chanceHigh)}. ${Number.isFinite(t.shops) ? `Trung bình ${num(t.shops)} shop (${num(t.rollGold)}$) và ${t.buyGold}$ mua.` : 'Kho không đủ để lên sao này.'}`}</span></div><div class="steps">${step('own', id, 'có', m.own[id] || 0)}${step('seen', id, 'địch', m.seen[id] || 0)}</div></div>`;
     }).join('');
-    const bans = v.bans.slice(0, 8).map((b) => `<div class="row"><div><b>${esc(b.group)}</b>${b.group === c.srcBan ? ' ★' : ''}<br><span class="dim">Giá ${b.cost}G, tỉ lệ ra tướng cần tăng ${num(b.gain * 100, 1)}%. ${b.cost ? `Hòa vốn sau ${num(b.breakEven)} shop. ` : ''}${b.net >= 0 ? `Lời khoảng ${num(b.net, 1)}G` : `Lỗ khoảng ${num(-b.net, 1)}G`}.${b.warn.length ? ` Chặn tướng ghép thêm: ${esc(b.warn.map((i) => map[i].name).join(', '))}.` : ''}</span></div></div>`).join('');
+    const bans = v.bans.slice(0, 8).map((b) => `<div class="row"><div><b>${esc(b.group)}</b>${b.group === c.srcBan ? ' ★' : ''}<br><span class="dim">Giá ${b.cost}$, tỉ lệ ra tướng cần tăng ${num(b.gain * 100, 1)}%. ${b.cost ? `Hòa vốn sau ${num(b.breakEven)} shop. ` : ''}${b.net >= 0 ? `Lời khoảng ${num(b.net, 1)}$` : `Lỗ khoảng ${num(-b.net, 1)}$`}.${b.warn.length ? ` Chặn tướng ghép thêm: ${esc(b.warn.map((i) => map[i].name).join(', '))}.` : ''}</span></div></div>`).join('');
     sheet('Vì sao gợi ý vậy', `<p class="dim">Tính ở cấp ${v.level}${m.ban ? `, đang cấm ${esc(m.ban)}` : ''}.${c.note ? ` ${esc(c.note)}` : ''}</p>${rows}
       <h3>Nhóm nên cấm</h3><p class="dim">Lời lỗ tính trên ${d.horizon} shop còn lại trong trận, gồm shop miễn phí đầu vòng. ★ là nhóm mà nguồn đội hình khuyên cấm.</p>${bans || '<p class="dim">Không có nhóm nào giúp tăng tỉ lệ.</p>'}
       <h3>Chưa chắc chắn</h3><p class="dim">Số ô mỗi shop (đang tính ${d.slots}) và việc lệnh cấm chỉ áp dụng cho shop của bạn. Kiểm tra trong game rồi sửa ở menu, mục Luật. Hệ Druid ghép sao cần ít bản hơn, app chưa tính.</p>`,
@@ -456,13 +462,13 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
 
   $('legends').onclick = function legends() {
     const list = db().pieces.filter((p) => p.cost === 5 && !p.hidden && p.inShop !== false);
-    sheet('Tướng 5G đã lộ', `<p class="dim">Chạm các tướng 5G đã hiện trong trận (tối đa 10). Việc này làm giá cấm và tỉ lệ 5G đúng hơn, bỏ qua cũng được.</p><div class="chips">${list.map((p) => `<button class="chip ${S.match.legends.includes(p.id) ? 'on' : ''}" data-i="${esc(p.id)}">${face(p)}<span>${esc(p.name)}<small>${esc(C.synergies(p).join(', '))}</small></span></button>`).join('')}</div>`,
+    sheet('Tướng 5$ đã lộ', `<p class="dim">Chạm các tướng 5$ đã hiện trong trận (tối đa 10). Việc này làm giá cấm và tỉ lệ 5$ đúng hơn, bỏ qua cũng được.</p><div class="chips">${list.map((p) => `<button class="chip ${S.match.legends.includes(p.id) ? 'on' : ''}" data-i="${esc(p.id)}">${face(p)}<span>${esc(p.name)}<small>${esc(C.synergies(p).join(', '))}</small></span></button>`).join('')}</div>`,
       (e) => {
         const id = e.target.closest('.chip')?.dataset.i;
         if (!id) return;
         const has = S.match.legends.includes(id);
         if (!has && S.match.legends.length >= 10) return;
-        act(`5G ${C.byId(db())[id].name}`, (m) => { m.legends = has ? m.legends.filter((x) => x !== id) : [...m.legends, id]; });
+        act(`5$ ${C.byId(db())[id].name}`, (m) => { m.legends = has ? m.legends.filter((x) => x !== id) : [...m.legends, id]; });
         legends();
       });
   };
@@ -562,7 +568,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       const fits = C.fits(db(), { own: {}, ban: null }, c, list), gain = Object.fromEntries(fits.map((x) => [x.p.id, x.gain]));
       const ok = (x) => `${x.name} ${C.synergies(x).join(' ')} ${x.cost}g`.toLowerCase().includes(q);
       const rest = db().pieces.filter((x) => !x.hidden && !ids.has(x.id) && ok(x));
-      if (mode() !== 'fit') return { gain, all: C.groupPieces(rest, mode()).map((g) => ({ ...g, name: mode() === 'cost' ? `${g.key}G` : g.key || 'Khác' })) };
+      if (mode() !== 'fit') return { gain, all: C.groupPieces(rest, mode()).map((g) => ({ ...g, name: mode() === 'cost' ? `${g.key}$` : g.key || 'Khác' })) };
       const box = { plan: [], up: [], same: [], other: [] }, info = Object.fromEntries(fits.map((x) => [x.p.id, x]));
       for (const p of [...fits.map((x) => x.p).filter((x) => rest.includes(x)), ...rest.filter((x) => !info[x.id])]) {
         const f = info[p.id];
@@ -593,14 +599,14 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       $('eBack').hidden = !sample || JSON.stringify([c.board, c.targets, c.core, c.late]) === JSON.stringify([sample.board, sample.targets, sample.core, sample.late]);
       const p = map[cur], s = c.targets[cur], rank = Object.keys(c.targets).indexOf(cur) + 1;
       $('ePanel').innerHTML = !p ? '<span class="dim">Kéo tướng bên dưới lên bàn, hoặc chạm một tướng để chọn.</span>'
-        : `<div class="eWho">${face(p)}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}G</span></b><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div><span class="${msg ? 'err' : 'hi'}">${msg || (rank ? `Gom thứ ${rank}` : '')}</span></div>
+        : `<div class="eWho">${face(p)}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}$</span></b><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div><span class="${msg ? 'err' : 'hi'}">${msg || (rank ? `Gom thứ ${rank}` : '')}</span></div>
           <div class="eDo"><button data-core class="${isCore(c, cur) ? 'on' : ''}" aria-pressed="${isCore(c, cur)}">♛ Chủ lực</button><div class="seg">${[[3, '3★'], [2, '2★'], [0, 'Ghép']].map(([n, t]) => `<button data-star="${n}" class="${(s || 0) === n && (s || c.bridge.includes(cur)) ? 'on' : ''}">${t}</button>`).join('')}</div><button data-put class="put">${ids.has(cur) ? 'Bỏ ra' : 'Lên bàn'}</button></div>`;
       const { gain, all } = groups(ids, list), m = mode();
       document.querySelectorAll('#eSort [data-sort]').forEach((x) => { x.classList.toggle('on', x.dataset.sort === m); x.setAttribute('aria-pressed', x.dataset.sort === m); });
       $('eFindBtn').classList.toggle('on', find);
       $('cFind').hidden = !find; $('eJump').hidden = find;
       $('eJump').innerHTML = all.map((g) => `<button data-jump="${esc(g.key)}" class="${m === 'cost' ? `g${g.key}` : ''} ${at === g.key ? 'on' : ''}">${(m === 'race' || m === 'cls') && g.key ? synImg(g.key) : ''}${esc(g.name)}</button>`).join('');
-      $('eTray').innerHTML = all.map((g) => `<section class="grp" data-g="${esc(g.key)}"><h4 class="${m === 'cost' ? `g${g.key}` : ''}">${esc(g.name)} <small>${g.list.length} tướng</small></h4><div>${g.list.map((x) => `<button class="tile ${x.inShop === false ? 'off' : ''} ${cur === x.id ? 'sel' : ''} ${c.targets[x.id] || c.bridge.includes(x.id) ? 'plan' : ''}" data-key="${esc(x.id)}" aria-label="${esc(x.name)}, ${x.cost}G">${face(x)}${tag(x.id) ? `<em>${tag(x.id)}</em>` : ''}${badge(gain[x.id])}${m === 'cost' ? '' : `<i class="g g${x.cost}">${x.cost}</i>`}<span>${esc(x.name)}</span></button>`).join('')}</div></section>`).join('') || '<span class="dim">Không tìm thấy</span>';
+      $('eTray').innerHTML = all.map((g) => `<section class="grp" data-g="${esc(g.key)}"><h4 class="${m === 'cost' ? `g${g.key}` : ''}">${esc(g.name)} <small>${g.list.length} tướng</small></h4><div>${g.list.map((x) => `<button class="tile ${x.inShop === false ? 'off' : ''} ${cur === x.id ? 'sel' : ''} ${c.targets[x.id] || c.bridge.includes(x.id) ? 'plan' : ''}" data-key="${esc(x.id)}" aria-label="${esc(x.name)}, ${x.cost}$">${face(x)}${tag(x.id) ? `<em>${tag(x.id)}</em>` : ''}${badge(gain[x.id])}${m === 'cost' ? '' : `<i class="g g${x.cost}">${x.cost}</i>`}<span>${esc(x.name)}</span></button>`).join('')}</div></section>`).join('') || '<span class="dim">Không tìm thấy</span>';
       trayRows();
     }
 
@@ -610,7 +616,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       <div id="ePanel" class="panel"></div>
       <div class="eList"><div id="eSort" class="eSort" aria-label="Xếp tướng theo"><div class="seg">${Object.entries(SORT).map(([k, n]) => `<button data-sort="${k}">${n}</button>`).join('')}</div><button id="eFindBtn" data-find>Tìm</button></div>
       <div id="eJump" class="eJump" aria-label="Nhảy tới nhóm"></div>
-      <input id="cFind" type="search" autocomplete="off" placeholder="Tên, tộc, hệ hoặc giá (ví dụ 4g)" aria-label="Tìm tướng" hidden>
+      <input id="cFind" type="search" autocomplete="off" placeholder="Tên, tộc, hệ hoặc giá (ví dụ 4$)" aria-label="Tìm tướng" hidden>
       <div id="eTray" class="tray" data-zone="eTray"></div></div>
       <div class="eSet"><div class="edTop"><label>Tên<input id="cName" maxlength="40" value="${esc(c.name)}"></label><label>Roll ở cấp<select id="cRoll">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option ${n === c.roll ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
       <label>Ghi chú<input id="cNote" maxlength="200" value="${esc(c.note)}"></label>
@@ -658,8 +664,8 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     const title = `Dữ liệu ${d.version}`;
     if (tab === 'pieces') {
       let q = '';
-      const list = () => d.pieces.filter((p) => `${p.name} ${C.synergies(p).join(' ')} ${p.cost}g`.toLowerCase().includes(q)).map((p) => `<button class="row" style="width:100%;text-align:left" data-p="${esc(p.id)}">${face(p)}<div><b>${esc(p.name)}</b>${p.nameGuess ? ' <span class="dim">(tên tạm dịch)</span>' : ''}${p.hidden ? ' <span class="err">đã ẩn</span>' : ''}${p.inShop === false ? ' <span class="dim">(không bán trong shop)</span>' : ''}<br><span class="dim">${esc(C.synergies(p).join(', ') || 'Không có tộc/hệ')}<br>Máu ${p.hp}, công ${esc(p.atk)}, nhịp đánh ${p.interval}, giáp ${p.armor}, kháng phép ${p.mr}%, tầm ${p.range}</span></div></button>`).join('') || '<p class="dim">Không tìm thấy tướng.</p>';
-      sheet(title, `${tabs(tab)}<label>Tìm theo tên, tộc/hệ hoặc giá (ví dụ 4g)<input id="dFind" type="search" autocomplete="off"></label><p class="dim">Chỉ số 1★. Chạm để sửa.</p><div id="dList">${list()}</div><div class="acts"><button data-add>Thêm tướng</button></div>`,
+      const list = () => d.pieces.filter((p) => `${p.name} ${C.synergies(p).join(' ')} ${p.cost}$ ${p.cost}g`.toLowerCase().includes(q)).map((p) => `<button class="row" style="width:100%;text-align:left" data-p="${esc(p.id)}">${face(p)}<div><b>${esc(p.name)}</b>${p.nameGuess ? ' <span class="dim">(tên tạm dịch)</span>' : ''}${p.hidden ? ' <span class="err">đã ẩn</span>' : ''}${p.inShop === false ? ' <span class="dim">(không bán trong shop)</span>' : ''}<br><span class="dim">${esc(C.synergies(p).join(', ') || 'Không có tộc/hệ')}<br>Máu ${p.hp}, công ${esc(p.atk)}, nhịp đánh ${p.interval}, giáp ${p.armor}, kháng phép ${p.mr}%, tầm ${p.range}</span></div></button>`).join('') || '<p class="dim">Không tìm thấy tướng.</p>';
+      sheet(title, `${tabs(tab)}<label>Tìm theo tên, tộc/hệ hoặc giá (ví dụ 4$)<input id="dFind" type="search" autocomplete="off"></label><p class="dim">Chỉ số 1★. Chạm để sửa.</p><div id="dList">${list()}</div><div class="acts"><button data-add>Thêm tướng</button></div>`,
         (e) => {
           if (goTab(e)) return;
           const id = e.target.closest('[data-p]')?.dataset.p;
@@ -675,7 +681,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
         <h3>Vạch của tộc hệ</h3>${li('Vàng đặc', 'Mốc đang có với quân trong tay.')}${li('Viền vàng', 'Sẽ có khi mua đủ quân trên bàn.')}${li('Xám', 'Bàn này chưa tới mốc đó.')}`, goTab);
     } else if (tab === 'odds') {
       const sum = (r) => r.reduce((a, b) => a + b, 0);
-      sheet(title, `${tabs(tab)}<p class="dim">% mỗi ô shop ra tướng theo giá. Mỗi hàng phải cộng đúng 100.</p><div class="oddsT"><span></span>${[1, 2, 3, 4, 5].map((g) => `<b style="color:var(--c${g})">${g}G</b>`).join('')}<span></span>${Object.entries(d.odds).map(([l, r]) => `<b>${l}</b>${r.map((x, i) => `<input inputmode="decimal" aria-label="Cấp ${l}, ${i + 1}G" data-l="${l}" data-c="${i}" value="${x}">`).join('')}<span id="s${l}">${sum(r)}</span>`).join('')}</div>`,
+      sheet(title, `${tabs(tab)}<p class="dim">% mỗi ô shop ra tướng theo giá. Mỗi hàng phải cộng đúng 100.</p><div class="oddsT"><span></span>${[1, 2, 3, 4, 5].map((g) => `<b style="color:var(--c${g})">${g}$</b>`).join('')}<span></span>${Object.entries(d.odds).map(([l, r]) => `<b>${l}</b>${r.map((x, i) => `<input inputmode="decimal" aria-label="Cấp ${l}, ${i + 1}$" data-l="${l}" data-c="${i}" value="${x}">`).join('')}<span id="s${l}">${sum(r)}</span>`).join('')}</div>`,
         goTab,
         (e) => {
           const { l, c } = e.target.dataset;
@@ -687,8 +693,8 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
         });
     } else if (tab === 'rules') {
       const f = (id, label, val, w) => `<label class="${w || ''}">${label}<input id="${id}" inputmode="numeric" value="${esc(val)}"></label>`;
-      sheet(title, `${tabs(tab)}<div class="form">${f('rVersion', 'Phiên bản dữ liệu', d.version, 'w')}${f('rSlots', 'Số ô mỗi shop', d.slots)}${f('rHorizon', 'Số shop còn xem trong trận', d.horizon)}</div><h3>Số bản mỗi tướng trong kho</h3><div class="form">${[1, 2, 3, 4, 5].map((g) => f(`rLo${g}`, `${g}G, ít nhất`, d.pool[g][0]) + f(`rHi${g}`, `${g}G, nhiều nhất`, d.pool[g][1])).join('')}</div><p id="rErr" class="err"></p>
-        <p class="dim">Tướng Undead và Pandaman 4G không bán trong shop nên không tính vào tỉ lệ.</p>`,
+      sheet(title, `${tabs(tab)}<div class="form">${f('rVersion', 'Phiên bản dữ liệu', d.version, 'w')}${f('rSlots', 'Số ô mỗi shop', d.slots)}${f('rHorizon', 'Số shop còn xem trong trận', d.horizon)}</div><h3>Số bản mỗi tướng trong kho</h3><div class="form">${[1, 2, 3, 4, 5].map((g) => f(`rLo${g}`, `${g}$, ít nhất`, d.pool[g][0]) + f(`rHi${g}`, `${g}$, nhiều nhất`, d.pool[g][1])).join('')}</div><p id="rErr" class="err"></p>
+        <p class="dim">Tướng Undead và Pandaman 4$ không bán trong shop nên không tính vào tỉ lệ.</p>`,
       goTab,
       () => {
         const n = (id) => +$(id).value;
@@ -757,7 +763,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   function editPiece(id) {
     const p = id ? C.byId(db())[id] : { name: '', cost: 1, race: [], cls: [], hp: 500, atk: '50-60', interval: 1.3, armor: 5, mr: 0, range: 160 };
     const f = (k, label, v, w) => `<label class="${w || ''}">${label}<input id="p_${k}" value="${esc(v)}"></label>`;
-    sheet(id ? 'Sửa tướng' : 'Thêm tướng', `<div class="form">${f('name', 'Tên', p.name, 'w')}<label>Giá<select id="p_cost">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === p.cost ? 'selected' : ''}>${n}G</option>`).join('')}</select></label>${f('cls', 'Hệ', p.cls.join(', '))}${f('race', 'Tộc (cách nhau bằng dấu phẩy)', p.race.join(', '), 'w')}${f('hp', 'Máu 1★', p.hp)}${f('atk', 'Công 1★', p.atk)}${f('interval', 'Nhịp đánh', p.interval)}${f('armor', 'Giáp', p.armor)}${f('mr', 'Kháng phép %', p.mr)}${f('range', 'Tầm', p.range)}
+    sheet(id ? 'Sửa tướng' : 'Thêm tướng', `<div class="form">${f('name', 'Tên', p.name, 'w')}<label>Giá<select id="p_cost">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === p.cost ? 'selected' : ''}>${n}$</option>`).join('')}</select></label>${f('cls', 'Hệ', p.cls.join(', '))}${f('race', 'Tộc (cách nhau bằng dấu phẩy)', p.race.join(', '), 'w')}${f('hp', 'Máu 1★', p.hp)}${f('atk', 'Công 1★', p.atk)}${f('interval', 'Nhịp đánh', p.interval)}${f('armor', 'Giáp', p.armor)}${f('mr', 'Kháng phép %', p.mr)}${f('range', 'Tầm', p.range)}
       <label class="ck w"><input type="checkbox" id="p_shop" ${p.inShop !== false ? 'checked' : ''}>Có ra trong shop theo tỉ lệ thường</label><label class="ck w"><input type="checkbox" id="p_hidden" ${p.hidden ? 'checked' : ''}>Ẩn tướng này (không còn trong game)</label></div><p id="pErr" class="err"></p><div class="acts"><button class="primary" data-save>Lưu tướng</button><button data-cancel>Quay lại</button></div>`,
     (e) => {
       if (e.target.closest('[data-cancel]')) return data('pieces');
@@ -896,7 +902,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     if (press) return; // đang kéo quân, để lần sau
     W.found ||= r.found;
     const cost = (id) => C.byId(db())[id]?.cost || 0, rich = S.match.talent[15] === 0;
-    // Honor the Worthy: tướng đang có rẻ hơn 1G, giá trong shop đọc được đã là giá giảm
+    // Honor the Worthy: tướng đang có rẻ hơn 1$, giá trong shop đọc được đã là giá giảm
     const events = See.track(W.track, r, (id) => cost(id) - (rich && S.match.own[id] ? 1 : 0));
     for (const x of events) {
       if (x.type === 'buy' && (S.match.own[x.id] || 0) < 9) { const p = C.byId(db())[x.id]; act(`Đã mua ${p.name} (tự đọc)`, (m) => bump(m, 'own', x.id, 1)); W.ask = null; }

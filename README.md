@@ -28,7 +28,7 @@ Trang web một màn hình hỗ trợ chơi Auto Chess (Dragonest/Drodo). Không
 - Màn sửa đội hình: danh sách tướng xếp theo Giá (cũng là phẩm), Tộc, Hệ hoặc Gợi ý; trong mỗi nhóm xếp tiếp theo giá, tộc, hệ. Chạm tên đội ở trên để đổi tên, cấp roll, ghi chú, về bàn mẫu hoặc xóa.
 - Nút Talent hiện sẵn nhánh nên chọn ở mốc kế tiếp. App không biết bạn đang ở vòng mấy nên không tự chọn thay, vì chọn sớm sẽ làm sai tỉ lệ shop và giá mua.
 - Mỗi đội hình có một bàn cờ hoàn chỉnh, không đổi theo cấp. Xếp trong màn Sửa đội hình. Thay đổi ở màn chính chỉ tính cho trận đang chơi, trừ khi bấm Lưu bàn này vào đội hình.
-- Dữ liệu theo bản 2.43.2 (12/2026). Tướng Undead và Pandaman 4G không bán trong shop nên không tính vào tỉ lệ.
+- Dữ liệu theo bản 2.43.2 (12/2026). Tướng Undead và Pandaman 4$ không bán trong shop nên không tính vào tỉ lệ.
 - App giả định mỗi shop có 5 tướng. Nếu trong game khác, sửa ở menu, mục Luật.
 - Hệ Druid ghép sao cần ít bản hơn, app chưa tính.
 - Phông chữ tải từ Google Fonts. Không có mạng thì dùng phông của máy.
