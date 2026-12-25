@@ -63,7 +63,19 @@
   // Vị trí chuẩn khi chụp đúng cửa sổ game, và quét rộng khi khung hình có viền hoặc giao diện khác cỡ
   const NEAR = { scales: [0.96, 1, 1.04], far: 0.02, y0: 0.34, y1: 0.41 };
   const WIDE = { scales: [0.925, 1.08, 0.89, 0.855, 0.82, 1.125, 0.79, 0.76, 1.17, 0.73, 0.7, 1.22, 1], far: 0.06, y0: 0.26, y1: 0.5 };
-  function locate(f, T, wide = true) { return scan(f, T, NEAR) || (wide ? scan(f, T, WIDE) : null); }
+  // wide: true quét mọi cỡ (chậm), số k: chỉ thử thêm cỡ thứ k để mỗi khung hình tốn ít thời gian
+  function locate(f, T, wide = true) {
+    return scan(f, T, NEAR) || (wide === true ? scan(f, T, WIDE) : Number.isInteger(wide) ? scan(f, T, { ...WIDE, scales: [WIDE.scales[wide % WIDE.scales.length]] }) : null);
+  }
+  // Vị trí shop tính theo tỉ lệ khung hình, để lần sau dùng lại ngay
+  const pack = (g) => ({ cx: g.cx / g.w, y: g.y / g.h, u: g.u / g.h, shape: g.w / g.h });
+  const unpack = (p, w, h) => (p && Math.abs(p.shape / (w / h) - 1) < 0.01 ? { cx: p.cx * w, y: p.y * h, u: p.u * h, w, h, old: true } : null);
+  // Khung hình đen: game toàn màn hình độc quyền hoặc cửa sổ bị thu nhỏ
+  function dark(f) {
+    const step = Math.max(1, Math.floor(f.data.length / 4 / 2000)) * 4;
+    for (let i = 0; i < f.data.length; i += step) if (f.data[i] + f.data[i + 1] + f.data[i + 2] > 60) return false;
+    return true;
+  }
   function scan(f, T, area) {
     const H = f.full || f.height; // khung gửi tới có thể chỉ là nửa trên
     let win = null, top = 1;
@@ -238,20 +250,22 @@
 
   // Chạy trong worker: nhận khung hình, tự nhớ vị trí shop, trả về kết quả đọc
   function serve(post) {
-    let T, pieces, lock = null, miss = 0;
+    let T, pieces, lock = null, miss = 0, turn = 0, hint = null;
     return (m) => {
-      if (m.init) { T = load(m.init); pieces = m.pieces; return; }
+      if (m.init) { T = load(m.init); pieces = m.pieces; hint = m.hint || null; lock = null; miss = turn = 0; return; }
       const f = m.frame, H = f.full || f.height;
+      if (dark(f)) return post({ shop: null, round: null, gold: null, level: null, found: false, dark: true });
       if (lock && (lock.w !== f.width || lock.h !== H)) lock = null;
-      if (!lock) { lock = locate(f, T, m.wide); miss = 0; }
+      if (!lock) { lock = unpack(hint, f.width, H) || locate(f, T, turn++); hint = null; miss = 0; }
       const r = read(f, lock || { cx: f.width / 2, y: REF.top / REF.H * H, u: H / REF.H }, T, pieces);
       miss = r.shop || r.round !== null ? 0 : miss + 1;
-      if (miss > 12) lock = null;
-      post({ ...r, found: !!lock });
+      if (miss > (lock?.good ? 240 : 12)) lock = null; // vị trí đã từng đọc được shop thì giữ lâu, vì lúc đánh nhau không có gì để đọc
+      if (r.shop && lock) { lock.old = false; lock.good = true; }
+      post({ ...r, found: !!lock && !lock.old, tries: turn, spot: lock && r.shop ? pack(lock) : null });
     };
   }
 
-  return { REF, BOX, load, locate, read, track, glyphs, areaOf, serve };
+  return { REF, BOX, WIDE, load, locate, read, track, glyphs, areaOf, serve, pack, unpack, dark };
   }
   const API = { ...make(), workerSource: `const See = (${make})(); onmessage = ((run) => (e) => run(e.data))(See.serve((r) => postMessage(r)));` };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

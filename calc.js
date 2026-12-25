@@ -242,7 +242,7 @@
     const pairs = ids.filter((id) => (m.own[id] || 0) >= 3).length;
     const cheap = ids.filter((id) => map[id].cost <= 2).length * 2 >= ids.length;
     const bigLate = [...ids.filter((id) => comp.targets[id] === 3), ...(comp.late || [])].some((id) => map[id]?.cost >= 4);
-    const tip = (r, side, why) => (r in src ? { side: src[r], why: src[r] === side ? why : 'Theo bài hướng dẫn đội hình', src: true } : { side, why, src: false });
+    const tip = (r, side, why) => (r in src ? { side: src[r], why: src[r] === side ? why : comp.src ? 'Theo bài hướng dẫn đội hình' : 'Theo đội hình bạn đã lưu', src: true } : { side, why, src: false });
     return {
       // Mốc 5 nguồn luôn dặn nhìn bài đầu trận, nên tính theo tướng đang có.
       5: pairs >= 2 ? { side: 0, why: `Đã có ${pairs} tướng cần gom lên 2★`, src: false } : { side: 1, why: 'Chưa có 2 tướng cần gom lên 2★', src: false },
@@ -266,7 +266,8 @@
     if (!infos.length) return { ban: null, action: 'empty', open, bans, level };
     if (!open.length) return { ban: null, action: 'done', open, bans, level };
     const now = bottleneck(db, m, comp, { level });
-    const best = bans.find((b) => !b.warn.length);
+    // Nhóm cấm người dùng tự chọn cho đội hình thì theo, miễn là còn có ích
+    const best = (comp.myBan && bans.find((b) => b.group === comp.srcBan)) || bans.find((b) => !b.warn.length);
     // Chỉ khuyên cấm khi vàng tiết kiệm lớn hơn giá cấm; đổi cấm thì trừ phần lợi đang có.
     const blocked = !!m.ban && open.some((t) => inGroup(map[t.id], m.ban));
     const current = blocked ? null : bans.find((b) => b.group === m.ban);

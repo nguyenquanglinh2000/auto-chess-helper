@@ -7,7 +7,7 @@
   const num = (x, d = 0) => (Number.isFinite(x) ? x.toLocaleString('vi-VN', { maximumFractionDigits: d }) : '–');
   const pct = (x) => `${num(x * 100, x < 0.1 ? 1 : 0)}%`;
   const MIN_LEVEL = 5, MAX_LEVEL = 16, SOFT_CAP = 10; // quá cấp 10 cần talent Limit Break
-  const newMatch = () => ({ level: MIN_LEVEL, own: {}, seen: {}, legends: [], ban: null, fish: false, talent: {}, pos: {} });
+  const newMatch = () => ({ level: MIN_LEVEL, own: {}, seen: {}, legends: [], ban: null, fish: false, talent: {}, pos: {}, foes: [], got: [] });
   const MAX_TARGETS = 8;
 
   // ---------- Lưu trữ ----------
@@ -174,6 +174,12 @@
     }).join('') || '<span class="dim">Chưa có tộc hệ nào kích hoạt</span>';
   }
 
+  // Đồ: biểu tượng, đồ của đội đang chơi, đội địch đang gặp
+  const itemOf = (id) => Plan.byItem[id];
+  const itemImg = (id) => `<img class="it q${itemOf(id).rar}" src="${itemOf(id).icon}" alt="${esc(itemOf(id).name)}" title="${esc(itemOf(id).name)}: ${esc(itemOf(id).what)}" draggable="false">`;
+  const foes = () => S.match.foes || [];
+  const gearOf = (c = comp(), on = board()) => Plan.itemsOf(db(), c, on, foes());
+
   // Vai trò của một tướng trong đội hình
   const isCore = (c, id) => !!c.core?.includes(id);
   const isLate = (c, id) => !c.targets[id] && !!c.late?.includes(id);
@@ -235,10 +241,11 @@
     selComp = c.id;
     const mine = on.filter((x) => m.own[x.id]), traits = C.traits(d, on), focus = traits.find((x) => x.group === syn);
     if (!focus) syn = null;
+    const gear = gearOf(c, on);
     const troubled = new Set(v.open.filter((t) => t.status === 'out' || t.status === 'tight').map((t) => t.id));
     $('board').innerHTML = cells(on, (q) => {
       const p = map[q.id], own = m.own[q.id] || 0, got = starsOf(own), goal = goalStar(c, q.id);
-      return `<button class="pc ${focus ? (focus.ids.includes(q.id) ? 'lit' : 'fade') : ''} ${own ? '' : 'miss'} ${got >= goal ? 'ok' : ''} ${sel === q.id ? 'sel' : ''} ${troubled.has(q.id) ? 'bad' : ''} ${isCore(c, q.id) ? 'core' : ''} ${c.targets[q.id] === 3 ? 'three' : ''}" data-key="${esc(q.key)}" aria-label="${esc(p.name)}, ${role(c, q.id)}, đang có ${own} bản. Chạm để thêm 1">${face(p)}${crown(c, q.id)}${own ? `<em>${own}</em>` : ''}${starRow(c, q.id, got)}</button>`;
+      return `<button class="pc ${focus ? (focus.ids.includes(q.id) ? 'lit' : 'fade') : ''} ${own ? '' : 'miss'} ${got >= goal ? 'ok' : ''} ${sel === q.id ? 'sel' : ''} ${troubled.has(q.id) ? 'bad' : ''} ${isCore(c, q.id) ? 'core' : ''} ${c.targets[q.id] === 3 ? 'three' : ''}" data-key="${esc(q.key)}" aria-label="${esc(p.name)}, ${role(c, q.id)}, đang có ${own} bản. Chạm để thêm 1">${face(p)}${crown(c, q.id)}${own ? `<em>${own}</em>` : ''}${gear[q.id] ? `<span class="its">${gear[q.id].slice(0, 4).map(itemImg).join('')}</span>` : ''}${starRow(c, q.id, got)}</button>`;
     });
 
     $('syn').innerHTML = synBar(on, mine, { focus: syn });
@@ -261,7 +268,7 @@
       const star = goalStar(c, p.id), own = m.own[p.id] || 0, t = C.targetInfo(d, m, p, star, { level: Math.max(m.level, c.roll) });
       const line = { done: `Đủ ${star}★`, noShop: 'Không bán trong shop', out: `Không đủ, kho còn ${t.low}–${t.high}`, tight: `Bị tranh, kho còn ${t.low}–${t.high}` }[t.status] || `${pct(t.chance)} ${m.level < c.roll ? `ở cấp ${c.roll}` : 'mỗi shop'}`;
       const step = (k, label, n, max) => `<div class="stp"><button data-do="${k}-" ${n ? '' : 'disabled'} aria-label="Bớt 1 bản ${label}">−</button><span>${label}<b>${n}</b></span><button data-do="${k}+" ${n >= max ? 'disabled' : ''} aria-label="Thêm 1 bản ${label}">+</button></div>`;
-      $('panel').innerHTML = `${face(p, starsOf(own))}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}$</span></b>${key || c.targets[p.id] ? `<span>${role(c, p.id)}</span>` : ''}<span class="${troubled.has(p.id) ? 'err' : 'hi'}">${line}</span><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div>
+      $('panel').innerHTML = `${face(p, starsOf(own))}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}$</span></b>${key || c.targets[p.id] ? `<span>${role(c, p.id)}</span>` : ''}<span class="${troubled.has(p.id) ? 'err' : 'hi'}">${line}</span>${gear[p.id] ? `<small class="tags its">${gear[p.id].map(itemImg).join('')}</small>` : `<small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small>`}</div>
         <div class="stps">${step('own', 'Có', own, 9)}${step('seen', 'Địch', m.seen[p.id] || 0, 99)}</div>
         <div class="stps side"><button data-do="sell" ${own ? '' : 'disabled'}>Bán hết</button><button data-do="${key ? 'off' : 'on'}">${key ? 'Bỏ ra' : 'Lên bàn'}</button></div>`;
     }
@@ -275,6 +282,9 @@
     $('ban').classList.toggle('on', !!m.ban);
 const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     $('talent').innerHTML = nx ? `<small>Talent vòng ${nx}</small>${side ? `${DATA.talents[nx][1][0].split(' ')[0]} ▸` : `◂ ${DATA.talents[nx][0][0].split(' ')[0]}`}` : `<small>Talent</small><span class="tl">${[5, 15, 25, 35].map((r) => `<i class="${m.talent[r] === undefined ? '' : 'on'}">${m.talent[r] === undefined ? '·' : m.talent[r] ? '▸' : '◂'}</i>`).join('')}</span>`;
+    const hot = Plan.wantOf(d, c, on, foes());
+    $('gear').innerHTML = `<small>Đồ</small><span class="its">${['SR', 'UR'].map((r) => (hot[r][0] ? itemImg(hot[r][0].id) : '')).join('')}</span>`;
+    $('tips').classList.toggle('on', foes().length > 0);
     $('legends').innerHTML = `<small>5$ lộ</small>${m.legends.length}/10`;
   }
 
@@ -394,6 +404,50 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
         talents();
       });
   };
+  // ---------- Đồ và gợi ý ----------
+  const itemRow = (id, note, vs) => `<div class="row itRow">${itemImg(id)}<span><b>${esc(itemOf(id).name)}</b>${vs?.length ? ` <span class="tag">Trị ${esc(vs.join(', '))}</span>` : ''}<br><span class="dim">${esc(note || itemOf(id).what)}</span></span></div>`;
+  const WHEN = { N: 'đồ thường', R: 'vòng 3, 15', SR: 'từ vòng 25 hoặc đúc lại', SSR: 'từ vòng 35 hoặc đúc lại', UR: 'chủ yếu nhờ đúc lại' };
+  $('gear').onclick = function gearSheet() {
+    const c = comp(), on = board(), map = C.byId(db()), gear = gearOf(c, on), want = Plan.wantOf(db(), c, on, foes());
+    const holders = Object.entries(gear).sort((a, b) => isCore(c, b[0]) - isCore(c, a[0]));
+    sheet(`Đồ cho ${c.name}`, `<h3>Ai cầm gì</h3>${holders.map(([id, l]) => `<div class="row">${face(map[id])}<span><b>${isCore(c, id) ? '♛ ' : ''}${esc(map[id].name)}</b><span class="itLine">${l.map((x) => `<button class="itBtn" data-it="${esc(x)}">${itemImg(x)}<small>${esc(itemOf(x).name)}</small></button>`).join('')}</span></span></div>`).join('') || '<p class="dim">Bàn đang trống. Kéo quân lên bàn là có gợi ý đồ.</p>'}
+      <p id="itInfo" class="dim">Chạm một món để xem tác dụng.</p>
+      <div class="acts"><button class="primary" data-edit>Sửa đồ của đội này</button><button data-foe>${foes().length ? 'Đổi đội địch' : 'Chọn đội địch để chỉnh đồ'}</button></div>
+      <h3>Nên lấy món nào</h3><p class="dim">Món đầu ưu tiên nhất.${foes().length ? ` Đã tính theo địch: ${esc(foes().map((f) => Plan.byFoe[f]?.name).filter(Boolean).join(', '))}.` : ''} Đồ thừa nên đúc lại thành phẩm <b>${Plan.recastOf(c)}</b>.</p>
+      ${Items.RARITY.map((r) => `<h3 class="t${r}">${r} <small class="dim">${WHEN[r]}</small></h3>${want[r].slice(0, 6).map((x) => itemRow(x.id, '', x.vs)).join('')}`).join('')}
+      <p class="dim">Tên đồ tạm dịch từ bản tiếng Nhật nên có thể khác trong game, hãy nhận theo hình.</p>`,
+    (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.it) { const x = itemOf(t.dataset.it); $('itInfo').innerHTML = `<b>${esc(x.name)}</b> (${x.rar}): ${esc(x.what)}`; }
+      else if ('edit' in t.dataset) editComp(comp(), { gear: true });
+      else if ('foe' in t.dataset) $('tips').onclick();
+    });
+  };
+
+  // Gợi ý đội hình và khắc chế: chọn đội địch, đồ đang có
+  $('tips').onclick = function tipSheet() {
+    const d = db(), m = S.match, map = C.byId(d), on = new Set(board().map((x) => x.id)), plan = Plan.counter(d, foes()), got = m.got || [], list = Plan.recommend(d, m, S.comps);
+    const blank = !foes().length && !got.length && !Object.values(m.own).some(Boolean);
+    const place = plan.foes.map((f) => `<div class="row"><span><b>${esc(f.name)}</b>: ${esc(f.risk)}.<br><span class="dim">${esc(f.place)}</span></span></div>`).join('');
+    sheet('Gợi ý đội hình và khắc chế', `<h3>Địch đang chơi gì?</h3><p class="dim">Chạm các đội bạn thấy trong trận.</p><div class="foes">${Items.FOES.map((f) => `<button class="foe ${foes().includes(f.id) ? 'on' : ''}" data-foe="${f.id}" aria-pressed="${foes().includes(f.id)}">${synImg(f.syn)}<span>${esc(f.name)}</span></button>`).join('')}</div>
+      ${plan.foes.length ? `<h3>Cách khắc chế</h3>${place}${plan.add.length ? `<h3>Quân nên thêm</h3><div class="adds">${plan.add.slice(0, 8).map((x) => `<button class="row add" data-add="${esc(x.id)}" ${on.has(x.id) ? 'disabled' : ''}>${face(map[x.id])}<span><b>${esc(map[x.id].name)}</b><br><span class="dim">${esc([...new Set(x.why)].join('. '))}. Trị ${esc(x.foes.join(', '))}</span></span><b>${on.has(x.id) ? 'Đã có' : 'Lên bàn'}</b></button>`).join('')}</div>` : ''}
+      <h3>Đồ nên ưu tiên</h3>${plan.items.slice(0, 8).map((x) => itemRow(x.id, '', x.foes)).join('')}` : ''}
+      <h3>Bạn có món nào sau đây không?</h3><div class="foes">${Items.HOOKS.map((h) => `<button class="foe ${got.includes(h.item) ? 'on' : ''}" data-got="${h.item}" aria-pressed="${got.includes(h.item)}">${itemImg(h.item)}<span>${esc(itemOf(h.item).name)}</span></button>`).join('')}</div>
+      <h3>Đội hình nên chơi</h3><p class="dim">${blank ? 'Chưa có thông tin trận nên đang xếp theo mùa mới nhất. Ghi quân đang có hoặc chọn đội địch để xếp lại.' : 'Xếp theo quân đang có, đồ đang có và đội địch.'}</p>
+      ${list.slice(0, 6).map((x, k) => `<div class="row ${x.comp.id === S.compId ? 'sel' : ''}"><span class="no">${k + 1}</span><div><b>${esc(x.comp.name)}</b><br>${x.why.length ? `<span class="hi">${esc(x.why.join('. '))}</span><br>` : ''}${x.bad.length ? `<span class="err">${esc(x.bad.join('. '))}</span><br>` : ''}${!x.why.length && !x.bad.length ? `<span class="dim">${esc(x.comp.note || `Roll ở cấp ${x.comp.roll}`)}</span><br>` : ''}<span class="faces">${Object.keys(x.comp.targets).filter((i) => map[i]).slice(0, 5).map((i) => face(map[i])).join('')}</span></div>${x.comp.id === S.compId ? '<b class="hi">Đang chơi</b>' : `<button data-use="${esc(x.comp.id)}">Dùng</button>`}</div>`).join('')}`,
+    (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      const flip = (l = [], x) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
+      if (t.dataset.foe) act(`Địch chơi ${Plan.byFoe[t.dataset.foe].name}`, (x) => { x.foes = flip(x.foes, t.dataset.foe); });
+      else if (t.dataset.got) act(`Có ${itemOf(t.dataset.got).name}`, (x) => { x.got = flip(x.got, t.dataset.got); });
+      else if (t.dataset.add) autoPlace(map[t.dataset.add]);
+      else if (t.dataset.use) { act('Đổi đội hình', () => { S.compId = t.dataset.use; }); return $('sheet').close(); }
+      else return;
+      const y = $('sheetBody').scrollTop; tipSheet(); $('sheetBody').scrollTop = y;
+    });
+  };
   $('doBan').onclick = (e) => toggleBan(e.currentTarget.dataset.g);
   $('syn').addEventListener('click', (e) => { const g = e.target.closest('[data-s]')?.dataset.s; if (g) { syn = syn === g ? null : g; render(); $('tray').scrollLeft = 0; } });
   $('ban').onclick = function banSheet() {
@@ -401,7 +455,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     const groups = [...list, ...[...new Set(d.pieces.filter((p) => !p.hidden).flatMap(C.synergies))].filter((g) => !list.some((x) => x.group === g)).map((g) => ({ group: g, cost: C.banCost(d, m, g), gain: 0, warn: [] }))]
       .filter((x) => x.group === m.ban || C.banCost(d, m, x.group));
     const why = (x) => { const hit = Object.keys(c.targets).filter((i) => map[i] && C.inGroup(map[i], x.group)); return hit.length ? `Chặn ${hit.map((i) => map[i].name).join(', ')}` : x.warn.length ? `Chặn ${x.warn.map((i) => map[i].name).join(', ')}` : x.gain ? `Tướng cần ra nhiều hơn ${num(x.gain * 100)}%` : 'Không giúp gì'; };
-    sheet('Cấm tộc hệ', `<p class="dim">${c.noBan ? 'Nguồn khuyên đội hình này không cấm, để dành vàng lên cấp.' : 'Xếp theo mức lợi. ★ là nhóm nguồn đội hình khuyên cấm.'} Chạm để ghi đã cấm, chạm lại để bỏ.</p>${groups.map((x) => `<button class="row banRow ${x.group === m.ban ? 'on' : ''}" data-g="${esc(x.group)}" aria-pressed="${x.group === m.ban}">${synImg(x.group)}<span><b>${esc(x.group)}${x.group === c.srcBan ? ' ★' : ''}</b><small>${esc(why(x))}</small></span><b>${m.fish ? 0 : x.cost}$</b></button>`).join('')}`,
+    sheet('Cấm tộc hệ', `<p class="dim">${c.noBan ? 'Đội hình này không nên cấm, để dành vàng lên cấp.' : `Xếp theo mức lợi. ★ là nhóm ${c.src ? 'nguồn đội hình khuyên cấm' : 'đã chọn cho đội hình này'}.`} Chạm để ghi đã cấm, chạm lại để bỏ.</p>${groups.map((x) => `<button class="row banRow ${x.group === m.ban ? 'on' : ''}" data-g="${esc(x.group)}" aria-pressed="${x.group === m.ban}">${synImg(x.group)}<span><b>${esc(x.group)}${x.group === c.srcBan ? ' ★' : ''}</b><small>${esc(why(x))}</small></span><b>${m.fish ? 0 : x.cost}$</b></button>`).join('')}`,
       (e) => { const g = e.target.closest('[data-g]')?.dataset.g; if (g) { toggleBan(g); $('sheet').close(); } });
   };
   $('lvUp').onclick = () => setLevel(1);
@@ -447,7 +501,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     }).join('');
     const bans = v.bans.slice(0, 8).map((b) => `<div class="row"><div><b>${esc(b.group)}</b>${b.group === c.srcBan ? ' ★' : ''}<br><span class="dim">Giá ${b.cost}$, tỉ lệ ra tướng cần tăng ${num(b.gain * 100, 1)}%. ${b.cost ? `Hòa vốn sau ${num(b.breakEven)} shop. ` : ''}${b.net >= 0 ? `Lời khoảng ${num(b.net, 1)}$` : `Lỗ khoảng ${num(-b.net, 1)}$`}.${b.warn.length ? ` Chặn tướng ghép thêm: ${esc(b.warn.map((i) => map[i].name).join(', '))}.` : ''}</span></div></div>`).join('');
     sheet('Vì sao gợi ý vậy', `<p class="dim">Tính ở cấp ${v.level}${m.ban ? `, đang cấm ${esc(m.ban)}` : ''}.${c.note ? ` ${esc(c.note)}` : ''}</p>${rows}
-      <h3>Nhóm nên cấm</h3><p class="dim">Lời lỗ tính trên ${d.horizon} shop còn lại trong trận, gồm shop miễn phí đầu vòng. ★ là nhóm mà nguồn đội hình khuyên cấm.</p>${bans || '<p class="dim">Không có nhóm nào giúp tăng tỉ lệ.</p>'}
+      <h3>Nhóm nên cấm</h3><p class="dim">Lời lỗ tính trên ${d.horizon} shop còn lại trong trận, gồm shop miễn phí đầu vòng. ★ là nhóm ${c.src ? 'mà nguồn đội hình khuyên cấm' : 'đã chọn cho đội hình này'}.</p>${bans || '<p class="dim">Không có nhóm nào giúp tăng tỉ lệ.</p>'}
       <h3>Chưa chắc chắn</h3><p class="dim">Số ô mỗi shop (đang tính ${d.slots}) và việc lệnh cấm chỉ áp dụng cho shop của bạn. Kiểm tra trong game rồi sửa ở menu, mục Luật. Hệ Druid ghép sao cần ít bản hơn, app chưa tính.</p>`,
     (e) => {
       const b = e.target.closest('[data-k]');
@@ -488,7 +542,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
         removeComp(t.dataset.del); comps();
       }
       else if ('restore' in t.dataset) { S.comps.push(...clone(COMPS.filter((x) => !S.comps.some((c) => c.id === x.id)))); save(); comps(); }
-      else if ('new' in t.dataset) { const c = { id: `c${Date.now()}`, name: 'Đội hình mới', roll: 7, targets: {}, bridge: [], core: [], late: [], note: '' }; editComp(c); }
+      else if ('new' in t.dataset) { const c = { id: `c${Date.now()}`, name: 'Đội hình mới', roll: 7, targets: {}, bridge: [], core: [], late: [], note: '', auto: Object.fromEntries(Plan.AUTO.map((k) => [k, true])) }; editComp(c); }
     });
   };
 
@@ -506,7 +560,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   }
   addEventListener('resize', trayRows);
 
-  function editComp(c) {
+  function editComp(c, open = {}) {
     // Đội hình mới chỉ được lưu khi bạn bắt đầu điền, tránh để lại đội hình trống.
     const keep = () => { if (!S.comps.includes(c)) { S.comps.push(c); S.compId = c.id; } save(); };
     const map = C.byId(db()), sample = COMPS.find((x) => x.id === c.id);
@@ -520,7 +574,40 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       c.core = (c.core || []).filter((id) => on.has(id) || !changed.includes(id));
       // Thay đổi tạm trong trận của các quân này nhường cho bàn vừa xếp.
       for (const key of Object.keys(S.match.pos[c.id] || {})) if (changed.includes(C.idOf(key))) delete S.match.pos[c.id][key];
-      keep(); draw();
+      refill(); draw();
+    }
+    // Phần chưa sửa tay thì tự điền lại theo quân đang có trên bàn
+    function refill() { Plan.applyAuto(db(), c, items()); if (c.auto?.ban) delete c.myBan; keep(); }
+    // Sửa tay phần nào thì phần đó thôi tự động
+    const own = (k) => { if (c.auto?.[k]) c.auto = { ...c.auto, [k]: false }; };
+    // Muốn sửa đồ thì chép đồ đang gợi ý ra làm bản riêng của đội
+    const gear = () => { own('items'); return (c.items = clone(Plan.itemsOf(db(), c, items()))); };
+    let holder = null; // tướng đang chọn đồ
+    const ALL = { stars: 'sao', items: 'đồ', talent: 'talent', ban: 'cấm', roll: 'cấp roll' };
+    const banText = () => (c.noBan || !c.srcBan ? 'Không cấm' : `Cấm ${c.srcBan}`);
+    const arrows = () => [15, 25, 35].map((r) => (r in (c.talent || {}) ? (c.talent[r] ? '▸' : '◂') : '·')).join('');
+    // Dòng tóm tắt dưới bàn cờ, chạm để mở phần sửa
+    function summary(gear) {
+      const icons = Object.values(gear).flat().slice(0, 5).map(itemImg).join(''), auto = Plan.AUTO.some((k) => c.auto?.[k]);
+      return `<button data-plan class="ePlan"><b>${auto ? 'Tự điền' : 'Đồ, talent, cấm'}</b><span class="its">${icons}</span><span>${arrows()}</span><span class="cut">${esc(banText())}</span><i>Sửa ›</i></button>`;
+    }
+    function pickList(id) {
+      const kind = Plan.kindOf(map[id]), has = (c.items || {})[id] || [];
+      const full = has.length >= Plan.MAX_ITEMS;
+      return `<div class="itPick"><p class="dim">${full ? `Đã đủ ${Plan.MAX_ITEMS} món. Chạm một món ở trên để gỡ.` : `Hợp với ${esc(map[id].name)} (${Plan.KINDS[kind]}) xếp trước, món không hợp thì mờ.`}</p>${Items.RARITY.map((r) => `<h4 class="t${r}">${r}</h4><div class="itGrid">${Items.ITEMS.filter((x) => x.rar === r).sort((a, b) => (b.fit[kind] || 0) - (a.fit[kind] || 0)).map((x) => `<button data-give="${x.id}" class="${(x.fit[kind] || 0) < 2 ? 'off' : ''}" ${full ? 'disabled' : ''} title="${esc(x.what)}">${itemImg(x.id)}<small>${esc(x.name)}</small></button>`).join('')}</div>`).join('')}</div>`;
+    }
+    function planHtml() {
+      const list = items(), on = [...new Set(list.map((x) => x.id))], gear = Plan.itemsOf(db(), c, list);
+      if (holder && !on.includes(holder)) holder = null;
+      const show = on.filter((id) => gear[id] || id === holder).sort((a, b) => isCore(c, b) - isCore(c, a)), rest = on.filter((id) => !show.includes(id));
+      const autos = Plan.AUTO.filter((k) => c.auto?.[k]).map((k) => ALL[k]), mine = c.auto ? Plan.AUTO.filter((k) => !c.auto[k]).map((k) => ALL[k]) : [];
+      const groups = [...new Set(db().pieces.filter((p) => !p.hidden && !p.noBan).flatMap(C.synergies))].sort(), hit = c.srcBan && !c.noBan ? on.filter((id) => C.inGroup(map[id], c.srcBan)) : [];
+      return `<p class="dim">${autos.length ? `Tự điền theo quân trên bàn: <b class="hi">${autos.join(', ')}</b>. Sửa phần nào thì phần đó giữ theo ý bạn.` : c.auto ? 'Bạn đã tự sửa hết các phần.' : 'Sửa trực tiếp bên dưới, hoặc để app điền theo quân trên bàn.'}${mine.length && autos.length ? ` Đã sửa tay: ${mine.join(', ')}.` : ''}</p>
+        <div class="acts"><button data-auto>${c.auto ? 'Tự điền lại tất cả' : 'Tự điền theo quân trên bàn'}</button></div>
+        <h3>Đồ</h3>${show.map((id) => `<div class="row ${holder === id ? 'sel' : ''}">${face(map[id])}<span><b>${isCore(c, id) ? '♛ ' : ''}${esc(map[id].name)}</b><span class="itLine">${(gear[id] || []).map((x, k) => `<button class="itBtn" data-take="${esc(id)}" data-k="${k}" aria-label="Gỡ ${esc(itemOf(x).name)}">${itemImg(x)}<small>${esc(itemOf(x).name)}</small><i>×</i></button>`).join('')}<button class="itBtn plus" data-hold="${esc(id)}">${holder === id ? 'Đóng' : '+ Thêm đồ'}</button></span></span></div>${holder === id ? pickList(id) : ''}`).join('') || '<p class="dim">Kéo quân lên bàn trước đã.</p>'}
+        ${rest.length ? `<p class="dim">Đưa đồ cho tướng khác:</p><div class="faces">${rest.map((id) => `<button class="fbtn" data-hold="${esc(id)}" aria-label="Thêm đồ cho ${esc(map[id].name)}" title="${esc(map[id].name)}">${face(map[id])}</button>`).join('')}</div>` : ''}
+        <h3>Talent</h3>${[15, 25, 35].map((r) => `<div class="talRow"><b>${r}</b><div class="seg">${DATA.talents[r].map(([n], i) => `<button data-tal="${r}" data-n="${i}" class="${c.talent?.[r] === i ? 'on' : ''}" aria-pressed="${c.talent?.[r] === i}">${esc(n)}</button>`).join('')}</div></div>`).join('')}<p class="dim">Vòng 5 tùy bài đầu trận nên app nhắc trong lúc chơi.</p>
+        <h3>Cấm tộc hệ</h3><select id="cBan" aria-label="Tộc hệ nên cấm"><option value="">Không cấm</option>${groups.map((g) => `<option ${!c.noBan && g === c.srcBan ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>${hit.length ? `<p class="err">Cấm nhóm này sẽ chặn luôn ${esc(hit.map((id) => map[id].name).join(', '))} của bạn.</p>` : ''}`;
     }
     function drop(key, r, x) {
       const list = items(), from = list.find((y) => y.key === key), to = list.find((y) => y.r === r && y.c === x), id = C.idOf(key);
@@ -537,28 +624,28 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     zones.eTray = { list: items, bar, drop, out: () => {}, tap: pick };
 
     function setStar(s) {
-      msg = '';
+      msg = ''; own('stars');
       if (s && !c.targets[cur] && Object.keys(c.targets).length >= MAX_TARGETS) { msg = `Tối đa ${MAX_TARGETS} tướng gom sao`; return draw(); }
       c.late = (c.late || []).filter((i) => i !== cur);
       if (c.ones) c.ones = c.ones.filter((i) => i !== cur);
       const there = items().some((y) => y.id === cur);
       if (s) { c.targets[cur] = s; c.bridge = c.bridge.filter((i) => i !== cur); } else { delete c.targets[cur]; c.bridge = [...new Set([...c.bridge, cur])]; }
-      keep();
+      refill();
       if (!there) add(cur); else draw();
     }
 
     function toggleCore() {
-      msg = '';
+      msg = ''; own('stars');
       const now = isCore(c, cur);
       c.core = now ? c.core.filter((i) => i !== cur) : [...(c.core || []), cur];
-      keep();
+      refill();
       if (!now && !items().some((y) => y.id === cur)) add(cur); else draw();
     }
 
     const tag = (id) => (c.targets[id] ? `${c.targets[id]}★` : '');
     const SORT = { cost: 'Giá', race: 'Tộc', cls: 'Hệ', fit: 'Gợi ý' };
     const mode = () => (SORT[S.sort] ? S.sort : 'cost');
-    let find = false, setup = false, at = null; // at: nhóm vừa nhảy tới
+    let find = false, redo = false, setup = !!open.gear, at = null; // at: nhóm vừa nhảy tới
     function title(n) {
       $('sheetTitle').innerHTML = `<button class="eTitle">${setup ? '<b>‹ Quay lại bàn cờ</b>' : `<b>${esc(c.name)} ✎</b><small>${n} quân, roll cấp ${c.roll}</small>`}</button>`;
       $('sheetTitle').firstChild.onclick = () => { setup = !setup; draw(); };
@@ -596,10 +683,15 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       $('ed').classList.toggle('setup', setup);
       $('eBoard').innerHTML = cells(list, (x) => `<button class="pc ${cur === x.id ? 'sel' : ''} ${isCore(c, x.id) ? 'core' : ''} ${c.targets[x.id] === 3 ? 'three' : ''}" data-key="${esc(x.key)}" aria-label="${esc(map[x.id].name)}, ${role(c, x.id)}">${face(map[x.id])}${crown(c, x.id)}${starRow(c, x.id)}</button>`);
       $('eSyn').innerHTML = synBar(list, list);
-      $('eBack').hidden = !sample || JSON.stringify([c.board, c.targets, c.core, c.late]) === JSON.stringify([sample.board, sample.targets, sample.core, sample.late]);
+      const gears = Plan.itemsOf(db(), c, list);
+      $('eSum').innerHTML = list.length ? summary(gears) : '';
+      $('cRoll').value = c.roll;
+      if (setup) $('eMore').innerHTML = planHtml();
+      const look = (x) => JSON.stringify([x.board, x.targets, x.core, x.late, x.items || null, x.talent || {}, x.srcBan || '', !!x.noBan, x.roll]);
+      $('eBack').hidden = !sample || look(c) === look(sample);
       const p = map[cur], s = c.targets[cur], rank = Object.keys(c.targets).indexOf(cur) + 1;
       $('ePanel').innerHTML = !p ? '<span class="dim">Kéo tướng bên dưới lên bàn, hoặc chạm một tướng để chọn.</span>'
-        : `<div class="eWho">${face(p)}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}$</span></b><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div><span class="${msg ? 'err' : 'hi'}">${msg || (rank ? `Gom thứ ${rank}` : '')}</span></div>
+        : `<div class="eWho">${face(p)}<div class="info"><b>${esc(p.name)} <span class="g g${p.cost}">${p.cost}$</span></b><small class="tags">${C.synergies(p).map((g) => `${synImg(g)}${esc(g)}`).join(' ')}</small></div><span class="${msg ? 'err' : 'hi'}">${msg || (rank ? `Gom thứ ${rank}` : '')}</span>${ids.has(cur) ? `<button data-gear class="its" aria-label="Đồ của ${esc(p.name)}">${(gears[cur] || []).slice(0, 3).map(itemImg).join('')}<b>${gears[cur] ? '✎' : '+ Đồ'}</b></button>` : ''}</div>
           <div class="eDo"><button data-core class="${isCore(c, cur) ? 'on' : ''}" aria-pressed="${isCore(c, cur)}">♛ Chủ lực</button><div class="seg">${[[3, '3★'], [2, '2★'], [0, 'Ghép']].map(([n, t]) => `<button data-star="${n}" class="${(s || 0) === n && (s || c.bridge.includes(cur)) ? 'on' : ''}">${t}</button>`).join('')}</div><button data-put class="put">${ids.has(cur) ? 'Bỏ ra' : 'Lên bàn'}</button></div>`;
       const { gain, all } = groups(ids, list), m = mode();
       document.querySelectorAll('#eSort [data-sort]').forEach((x) => { x.classList.toggle('on', x.dataset.sort === m); x.setAttribute('aria-pressed', x.dataset.sort === m); });
@@ -612,7 +704,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
 
     sheet(S.comps.includes(c) ? 'Sửa đội hình' : 'Tạo đội hình', `<div class="ed" id="ed">
       <div class="eLeft"><div id="eBoard" class="board" data-zone="eBoard" aria-label="Bàn cờ, hàng trên là tuyến trước"></div>
-      <div id="eSyn" class="syn" aria-label="Tộc hệ của bàn này"></div></div>
+      <div id="eSyn" class="syn" aria-label="Tộc hệ của bàn này"></div><div id="eSum"></div></div>
       <div id="ePanel" class="panel"></div>
       <div class="eList"><div id="eSort" class="eSort" aria-label="Xếp tướng theo"><div class="seg">${Object.entries(SORT).map(([k, n]) => `<button data-sort="${k}">${n}</button>`).join('')}</div><button id="eFindBtn" data-find>Tìm</button></div>
       <div id="eJump" class="eJump" aria-label="Nhảy tới nhóm"></div>
@@ -620,6 +712,7 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       <div id="eTray" class="tray" data-zone="eTray"></div></div>
       <div class="eSet"><div class="edTop"><label>Tên<input id="cName" maxlength="40" value="${esc(c.name)}"></label><label>Roll ở cấp<select id="cRoll">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option ${n === c.roll ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
       <label>Ghi chú<input id="cNote" maxlength="200" value="${esc(c.note)}"></label>
+      <div id="eMore"></div>
       <div class="acts"><button data-back>Danh sách đội hình</button><button id="eBack" data-reset hidden>Về bàn mẫu</button>${S.comps.length > 1 && S.comps.includes(c) ? '<button data-del>Xóa đội hình này</button>' : ''}</div></div></div>`,
     (e) => {
       const t = e.target.closest('button');
@@ -636,16 +729,26 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
         if (!sure) { sure = true; t.textContent = 'Chạm lần nữa để xóa hẳn'; return; }
         removeComp(c.id); return $('comp').onclick();
       }
+      if ('plan' in t.dataset || 'gear' in t.dataset) { holder = 'gear' in t.dataset ? cur : null; setup = true; draw(); const row = document.querySelector('#eMore .row.sel'); if (row) row.scrollIntoView({ block: 'start' }); return; }
+      if ('auto' in t.dataset) {
+        if (!redo && (!c.auto || Plan.AUTO.some((k) => !c.auto[k]))) { redo = true; t.textContent = 'Chạm lần nữa: thay sao, đồ, talent, cấm, roll'; return; }
+        redo = false; holder = null; c.auto = Object.fromEntries(Plan.AUTO.map((k) => [k, true])); refill(); return draw();
+      }
+      if (t.dataset.hold) { holder = holder === t.dataset.hold ? null : t.dataset.hold; return draw(); }
+      if (t.dataset.take) { const g = gear(), id = t.dataset.take; g[id] = g[id].filter((_, k) => k !== +t.dataset.k); if (!g[id].length) { delete g[id]; holder = id; } keep(); return draw(); }
+      if (t.dataset.give) { const g = gear(), l = g[holder] || []; if (l.length < Plan.MAX_ITEMS) g[holder] = [...l, t.dataset.give].sort(Plan.bySlot); keep(); return draw(); }
+      if (t.dataset.tal) { own('talent'); c.talent = { ...c.talent }; if (c.talent[t.dataset.tal] === +t.dataset.n) delete c.talent[t.dataset.tal]; else c.talent[t.dataset.tal] = +t.dataset.n; keep(); return draw(); }
       if ('core' in t.dataset) toggleCore();
       else if (t.dataset.star) setStar(+t.dataset.star);
       else if ('put' in t.dataset) { const x = items().find((y) => y.id === cur); if (x) out(x.key); else add(cur); }
-      else if ('reset' in t.dataset) { Object.assign(c, clone({ board: sample.board, targets: sample.targets, bridge: sample.bridge, core: sample.core, late: sample.late, ones: sample.ones || [] })); delete S.match.pos[c.id]; setup = false; keep(); draw(); }
+      else if ('reset' in t.dataset) { Object.assign(c, clone({ board: sample.board, targets: sample.targets, bridge: sample.bridge, core: sample.core, late: sample.late, ones: sample.ones || [], talent: sample.talent || {}, srcBan: sample.srcBan || '', noBan: !!sample.noBan, roll: sample.roll })); for (const k of ['items', 'auto', 'myBan']) delete c[k]; delete S.match.pos[c.id]; setup = false; keep(); draw(); }
     },
     (e) => {
       const x = e.target.value;
       if (e.target.id === 'cFind') { q = x.trim().toLowerCase(); draw(); $('eTray').scrollTo(0, 0); return; }
       if (e.target.id === 'cName') c.name = x.trim() || 'Đội hình';
-      if (e.target.id === 'cRoll') c.roll = +x;
+      if (e.target.id === 'cRoll') { own('roll'); c.roll = +x; refill(); return draw(); }
+      if (e.target.id === 'cBan') { own('ban'); c.srcBan = x; c.noBan = !x; c.myBan = true; keep(); return draw(); }
       if (e.target.id === 'cNote') c.note = x;
       keep();
     });
@@ -675,9 +778,10 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     } else if (tab === 'help') {
       const li = (h, t) => `<div class="row"><span><b>${h}</b><br><span class="dim">${t}</span></span></div>`;
       sheet('Cách dùng', `${tabs(tab)}<h3>Khi mua và bán</h3>${li('Chạm quân trên bàn', 'Mua thêm 1 bản. Chạm nhầm thì bấm mũi tên hoàn tác.')}${li('Nhấn giữ quân trên bàn', 'Địch có thêm 1 bản.')}${li('Dãy cần gom dưới bàn', 'Theo thứ tự ưu tiên. ♛ là chủ lực, "Sau" là để cuối trận.')}
-        <h3>Theo dõi trận (trên máy tính)</h3>${li('Nút hình con mắt', 'Chọn cửa sổ game, app tự đọc shop, vòng, cấp, vàng và ghi Mua, Tùy, Bỏ cho từng tướng. Bấm lại để tắt.')}${li('Tự cộng số bản', 'Khi thẻ biến mất và vàng giảm đúng giá. Bán quân thì vẫn phải bớt bằng tay.')}
+        <h3>Theo dõi trận (trên máy tính)</h3>${li('Nút hình con mắt', 'Chọn cửa sổ game, app tự đọc shop, vòng, cấp, vàng và ghi Mua, Tùy, Bỏ cho từng tướng. Bấm lại để tắt. Lần đầu dò shop có thể mất nửa phút.')}${li('Không thấy shop', 'Bấm "Xem hình" rồi kéo khung quanh cửa sổ game. Nếu hình đen, hãy để game ở chế độ cửa sổ không viền.')}${li('Nổi trên game', 'Đưa bảng lời khuyên ra cửa sổ nhỏ luôn nằm trên game (Chrome, Edge).')}${li('Tự cộng số bản', 'Khi thẻ biến mất và vàng giảm đúng giá. Bán quân thì vẫn phải bớt bằng tay.')}
         <h3>Nhiều máy</h3>${li('Bảng Đồng bộ', 'Tạo mã trên một máy, nhập mã đó ở máy kia. Đội hình tự cập nhật khi mở app, trận đang chơi thì không.')}
         <h3>Khi xếp bàn</h3>${li('Kéo quân', 'Từ dãy dưới lên bàn để thêm, sang ô khác để đổi chỗ, ra ngoài để bỏ. Trong lúc kéo, dải tộc hệ hiện sẵn mốc được hoặc mất.')}${li('Dấu + trên tướng', 'Đưa con này lên bàn là tộc hệ đó lên mốc 3 quân trở lên.')}${li('Chạm một tộc hệ', 'Sáng các quân thuộc tộc đó và lọc ra tướng còn thêm được.')}
+        <h3>Đồ, gợi ý, khắc chế</h3>${li('Nút Đồ', 'Ai cầm món gì và món nào nên lấy trước ở từng phẩm. Tên đồ tạm dịch, hãy nhận theo hình.')}${li('Nút Gợi ý', 'Chọn đội địch đang gặp để xem quân nên thêm, đồ trị và cách xếp. Bên dưới là các đội hình hợp nhất với quân bạn đang có.')}${li('Tạo đội hình', 'Chỉ cần kéo quân lên bàn. Sao, đồ, talent, cấm và cấp roll tự điền, chạm dòng "Tự điền" để sửa.')}
         <h3>Vạch của tộc hệ</h3>${li('Vàng đặc', 'Mốc đang có với quân trong tay.')}${li('Viền vàng', 'Sẽ có khi mua đủ quân trên bàn.')}${li('Xám', 'Bàn này chưa tới mốc đó.')}`, goTab);
     } else if (tab === 'odds') {
       const sum = (r) => r.reduce((a, b) => a + b, 0);
@@ -743,7 +847,10 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
     const comps = x.comps.map((c) => {
       must(c.id && c.name && c.targets && typeof c.targets === 'object', 'có đội hình thiếu thông tin');
       return { ...c, id: String(c.id), name: String(c.name), note: String(c.note || ''), roll: Math.min(12, Math.max(1, +c.roll || 7)), bridge: Array.isArray(c.bridge) ? c.bridge.map(String) : [],
-        ones: Array.isArray(c.ones) ? c.ones.map(String) : [], talent: c.talent && typeof c.talent === 'object' ? c.talent : {},
+        ones: Array.isArray(c.ones) ? c.ones.map(String) : [], talent: Object.fromEntries(Object.entries(c.talent && typeof c.talent === 'object' ? c.talent : {}).filter(([r, n]) => Object.hasOwn(DATA.talents, r) && (n === 0 || n === 1))),
+        srcBan: typeof c.srcBan === 'string' ? c.srcBan : '', noBan: !!c.noBan, myBan: c.myBan ? true : undefined,
+        items: c.items && typeof c.items === 'object' ? Object.fromEntries(Object.entries(c.items).filter(([, l]) => Array.isArray(l)).map(([id, l]) => [id, l.filter((i) => typeof i === 'string' && Object.hasOwn(Plan.byItem, i)).slice(0, Plan.MAX_ITEMS)])) : undefined,
+        auto: c.auto && typeof c.auto === 'object' ? Object.fromEntries(Plan.AUTO.map((k) => [k, c.auto[k] === true])) : undefined,
         core: Array.isArray(c.core) ? c.core.map(String) : [], late: Array.isArray(c.late) ? c.late.map(String) : [],
         board: Array.isArray(c.board) ? spots(c.board) : undefined,
         boards: c.boards && typeof c.boards === 'object' ? Object.fromEntries(Object.entries(c.boards).filter(([, b]) => Array.isArray(b) && b.every(Array.isArray)).map(([l, b]) => [l, spots(b)])) : undefined,
@@ -858,40 +965,100 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 
   // ---------- Theo dõi trận: xem hình cửa sổ game, không chạm vào game ----------
+  const liveBox = $('live'); // giữ sẵn vì khung này có thể nằm trong cửa sổ nổi
   const W = { on: false, r: {}, shop: null, gold: null, round: null, note: '', ask: null, track: {}, lv: [0, 0], fail: 0 };
   $('watch').hidden = !navigator.mediaDevices?.getDisplayMedia;
   $('watch').onclick = () => (W.on ? stopWatch() : sheet('Theo dõi trận', `<p>App xem hình cửa sổ game để tự đọc shop, vòng, cấp và vàng. Hình được xử lý trên máy này, không lưu và không gửi đi.</p>
-    <p>Bước tiếp theo, chọn <b>đúng cửa sổ Auto Chess</b>, đừng chọn cả màn hình. Để cửa sổ game mở, không thu nhỏ xuống thanh tác vụ.</p>
+    <p>Bước tiếp theo, chọn <b>đúng cửa sổ Auto Chess</b>, đừng chọn cả màn hình. Để game ở chế độ cửa sổ hoặc toàn màn hình không viền, không thu nhỏ xuống thanh tác vụ. Lần đầu, giữ shop mở khoảng nửa phút để app dò vị trí, sau đó app nhớ luôn.</p>
     <p class="err">Điều khoản của game cấm công cụ bên thứ ba chưa được cho phép, kể cả có thể khóa tài khoản. App chỉ xem hình, nhưng không có gì bảo đảm là an toàn.</p>
     <div class="acts"><button class="primary" data-go>Chọn cửa sổ game</button></div>`, (e) => { if ('go' in (e.target.closest('button')?.dataset || {})) { $('sheet').close(); startWatch(); } }));
 
   async function startWatch() {
     let stream;
-    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 8 }, audio: false }); } catch { return; } // người dùng bấm hủy
+    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 8 }, audio: false }); } catch (e) {
+      if (e.name === 'NotAllowedError' && !/system|policy/i.test(e.message)) return; // người dùng bấm hủy
+      return sheet('Chưa chia sẻ được hình', `<p class="err">${{ NotAllowedError: 'Trình duyệt hoặc Windows đang chặn chia sẻ màn hình.', NotFoundError: 'Không có cửa sổ nào để chia sẻ.', NotReadableError: 'Windows không cho đọc hình cửa sổ này.', NotSupportedError: 'Trình duyệt này không chia sẻ được màn hình.' }[e.name] || 'Trình duyệt báo lỗi khi chia sẻ.'}</p><p>Mở trang này bằng Chrome hoặc Edge trên máy tính rồi thử lại. Nếu game chạy bằng quyền quản trị, hãy chia sẻ cả màn hình rồi chọn vùng game.</p><p class="dim">Mã lỗi: ${esc(e.name)} ${esc(e.message)}</p>`);
+    }
     const video = Object.assign(document.createElement('video'), { srcObject: stream, muted: true }), box = document.createElement('canvas'), ctx = box.getContext('2d', { willReadFrequently: true });
-    const url = URL.createObjectURL(new Blob([See.workerSource], { type: 'text/javascript' })), worker = new Worker(url);
-    URL.revokeObjectURL(url);
-    Object.assign(W, { on: true, stream, video, worker, box, r: {}, shop: null, gold: null, round: null, ask: null, track: {}, lv: [0, 0], fail: 0, found: false, tick: 0, broken: false });
-    worker.postMessage({ init: SEE_DATA, pieces: db().pieces });
-    worker.onerror = () => { W.broken = true; live(); };
-    stream.getVideoTracks()[0].onended = stopWatch;
+    const track = stream.getVideoTracks()[0], surface = track.getSettings().displaySurface || 'window';
+    let worker, fails = 0;
+    Object.assign(W, { on: true, stream, video, worker: null, box, key: null, tries: 0, dark: false, r: {}, shop: null, gold: null, round: null, ask: null, track: {}, lv: [0, 0], fail: 0, found: false, broken: false });
+    track.onended = stopWatch;
+    // Bộ đọc gặp lỗi thì tự chạy lại vài lần rồi mới báo
+    const boot = () => {
+      const url = URL.createObjectURL(new Blob([See.workerSource], { type: 'text/javascript' }));
+      W.worker?.terminate();
+      W.worker = worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      worker.onerror = () => { if (++fails < 4) { boot(); setTimeout(send, 1000); } else { W.broken = true; live(); } };
+      worker.onmessage = (e) => { if (W.worker !== e.target) return; onRead(e.data); setTimeout(send, 250); };
+      W.key = null;
+    };
     const send = () => {
-      if (!W.on || W.worker !== worker) return;
+      if (!W.on || W.video !== video) return;
       const vw = video.videoWidth, vh = video.videoHeight;
       if (!vw) return setTimeout(send, 300);
-      const k = Math.min(1, 1080 / vh), w = Math.round(vw * k), full = Math.round(vh * k), h = Math.round(full * 0.62);
+      const key = `${surface} ${vw}x${vh}`;
+      if (W.key !== key) { W.key = key; W.found = false; worker.postMessage({ init: SEE_DATA, pieces: db().pieces, hint: eye(key).spot }); }
+      const [cx, cy, cw, ch] = eye(key).crop || [0, 0, 1, 1], sw = vw * cw, sh = vh * ch; // chỉ đọc vùng game nếu đã chọn
+      const k = Math.min(1, 1080 / sh), w = Math.round(sw * k), full = Math.round(sh * k), h = Math.round(full * 0.62);
       if (box.width !== w || box.height !== h) { box.width = w; box.height = h; }
-      ctx.drawImage(video, 0, 0, w, full);
+      ctx.drawImage(video, vw * cx, vh * cy, sw, sh, 0, 0, w, full);
       const { data } = ctx.getImageData(0, 0, w, h);
-      // Thỉnh thoảng mới quét rộng vì chậm
-      worker.postMessage({ frame: { data, width: w, height: h, full }, wide: W.tick++ % 40 === 6 }, [data.buffer]);
+      worker.postMessage({ frame: { data, width: w, height: h, full } }, [data.buffer]);
     };
-    worker.onmessage = (e) => { if (W.worker !== worker) return; onRead(e.data); setTimeout(send, 250); };
     await video.play().catch(() => {});
-    send(); live();
+    boot(); send(); live();
+  }
+  // Vị trí shop và vùng game đã chọn, nhớ theo cỡ khung hình chia sẻ
+  const eye = (key) => S.eye?.[key] || {};
+  function setEye(key, x) { S.eye = { ...S.eye, [key]: { ...eye(key), ...x } }; store(); }
+
+  // Xem đúng hình app nhận được và kéo khung quanh game
+  function pickArea() {
+    const v = W.video, key = W.key;
+    if (!key || !v?.videoWidth) return;
+    let box = eye(key).crop || [0, 0, 1, 1], from = null;
+    sheet('Vùng game', `<p>Đây là hình app đang nhận. Nếu hình đen hoặc không phải game thì tắt theo dõi rồi chọn lại cửa sổ. Nếu quanh game còn phần thừa, kéo một khung ôm sát phần hình game.</p><canvas id="area" class="area"></canvas><div class="acts"><button class="primary" data-use>Dùng vùng này</button><button data-all>Lấy cả hình</button></div>`,
+      (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if ('all' in b.dataset) { box = [0, 0, 1, 1]; return paint(); }
+        setEye(key, { crop: box[2] > 0.999 && box[3] > 0.999 ? null : box, spot: null });
+        W.key = null; $('sheet').close(); live();
+      });
+    const c = $('area'), g = c.getContext('2d'), shot = document.createElement('canvas');
+    c.width = shot.width = Math.min(1280, v.videoWidth); c.height = shot.height = Math.round(c.width * v.videoHeight / v.videoWidth);
+    shot.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    function paint() {
+      const [x, y, w, h] = [box[0] * c.width, box[1] * c.height, box[2] * c.width, box[3] * c.height];
+      g.drawImage(shot, 0, 0); g.fillStyle = 'rgb(8 27 30 / .7)'; g.fillRect(0, 0, c.width, c.height);
+      if (w > 1 && h > 1) g.drawImage(shot, x, y, w, h, x, y, w, h);
+      g.strokeStyle = '#ffc93c'; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, Math.max(0, w - 4), Math.max(0, h - 4));
+    }
+    const at = (e) => { const b = c.getBoundingClientRect(), f = (t) => Math.min(1, Math.max(0, t)); return [f((e.clientX - b.left) / b.width), f((e.clientY - b.top) / b.height)]; };
+    c.onpointerdown = (e) => { from = at(e); c.setPointerCapture(e.pointerId); };
+    c.onpointermove = (e) => { if (!from) return; const p = at(e); box = [Math.min(p[0], from[0]), Math.min(p[1], from[1]), Math.abs(p[0] - from[0]), Math.abs(p[1] - from[1])]; paint(); };
+    c.onpointerup = c.onpointercancel = () => { from = null; if (box[2] < 0.15 || box[3] < 0.15) box = [0, 0, 1, 1]; paint(); }; // khung quá nhỏ: coi như chạm nhầm
+    paint();
+  }
+
+  // Cửa sổ nhỏ luôn nằm trên game, để không phải chuyển qua lại
+  async function floatLive() {
+    if (W.pip) return W.pip.close();
+    let pip;
+    try { pip = await documentPictureInPicture.requestWindow({ width: 460, height: 172 }); } catch { return; }
+    W.pip = pip;
+    for (const l of document.querySelectorAll('link[rel="stylesheet"]')) pip.document.head.append(Object.assign(pip.document.createElement('link'), { rel: 'stylesheet', href: l.href }));
+    pip.document.title = document.title;
+    pip.document.body.className = 'pip';
+    pip.document.body.append(liveBox);
+    pip.addEventListener('pagehide', () => { W.pip = null; $('say').after(liveBox); live(); });
+    live();
   }
   function stopWatch() {
     W.on = false;
+    W.pip?.close();
     W.stream?.getTracks().forEach((t) => t.stop());
     W.worker?.terminate();
     W.worker = null;
@@ -901,6 +1068,9 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   function onRead(r) {
     if (press) return; // đang kéo quân, để lần sau
     W.found ||= r.found;
+    W.tries = r.tries || 0; W.dark = !!r.dark;
+    if (r.spot && !eye(W.key).spot) setEye(W.key, { spot: r.spot });
+    if (r.dark) { W.r = r; return live(); }
     const cost = (id) => C.byId(db())[id]?.cost || 0, rich = S.match.talent[15] === 0;
     // Honor the Worthy: tướng đang có rẻ hơn 1$, giá trong shop đọc được đã là giá giảm
     const events = See.track(W.track, r, (id) => cost(id) - (rich && S.match.own[id] ? 1 : 0));
@@ -922,13 +1092,13 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
   function live() {
     $('watch').classList.toggle('on', W.on);
     $('watch').setAttribute('aria-label', W.on ? 'Dừng theo dõi trận' : 'Theo dõi trận');
-    $('live').hidden = !W.on;
+    liveBox.hidden = !W.on;
     $('app').classList.toggle('watching', W.on);
     if (!W.on) { drawn = ''; return; }
     const d = db(), m = S.match, c = comp(), map = C.byId(d), on = board(), nx = C.nextTalent(m);
     const talent = W.round && nx && nx - W.round <= 1 ? `<button data-l="talent">${W.round >= nx ? 'Chọn' : 'Sắp chọn'} talent: ${esc(DATA.talents[nx][C.talentTips(d, m, c)[nx].side][0])}</button>` : '';
     const ask = W.ask ? W.ask.map((id) => `<button data-l="add" data-i="${esc(id)}">Vừa mua ${esc(map[id].name)}?</button>`).join('') + '<button data-l="no">Không</button>' : '';
-    const head = `<div class="liveTop"><span>${W.round ? `Vòng <b>${W.round}</b>` : 'Đang chờ hình game'}</span>${W.gold === null ? '' : `<span><b>${W.gold}</b> vàng</span>`}${W.fresh ? '<button data-l="fresh">Trận mới? Xóa số bản cũ</button>' : ask || talent}</div>`;
+    const head = `<div class="liveTop"><span>${W.round ? `Vòng <b>${W.round}</b>` : 'Đang chờ hình game'}</span>${W.gold === null ? '' : `<span><b>${W.gold}</b> vàng</span>`}${W.fresh ? '<button data-l="fresh">Trận mới? Xóa số bản cũ</button>' : ask || talent}<span class="liveEnd">${W.found ? '' : '<button data-l="area">Xem hình</button>'}${'documentPictureInPicture' in window ? `<button data-l="float">${W.pip ? 'Thu về' : 'Nổi trên game'}</button>` : ''}</span></div>`;
     const label = { buy: 'Mua', maybe: 'Tùy', skip: 'Bỏ' };
     const cards = W.shop ? W.shop.map((x) => {
       if (!x) return '<span class="deal none"></span>';
@@ -936,16 +1106,18 @@ const nx = C.nextTalent(m), side = nx && C.talentTips(d, m, c)[nx].side;
       const order = { buy: 0, maybe: 1, skip: 2 }, [best] = x.ids.map((id) => ({ id, ...C.shopAdvice(d, m, c, on, id) })).sort((p, q) => order[p.act] - order[q.act]), p = map[best.id];
       const poor = best.act === 'buy' && W.gold !== null && W.gold < (x.price || p.cost);
       return `<button class="deal ${best.act}" data-l="card" data-i="${esc(best.id)}" aria-label="${label[best.act]} ${esc(p.name)}, ${esc(best.why)}">${face(p)}<b>${label[best.act]}</b><small>${poor ? 'Thiếu vàng' : esc(best.why)}</small><span>${esc(p.name)}${x.ids.length > 1 ? '?' : ''}</span></button>`;
-    }).join('') : `<p class="dim">${W.broken ? 'Bộ đọc hình bị lỗi. Tắt rồi bật lại giúp mình.' : W.found ? 'Mở shop trong game để xem gợi ý.' : 'Chưa thấy shop. Mở shop trong game, và chọn đúng cửa sổ Auto Chess khi chia sẻ.'}</p>`;
+    }).join('') : `<p class="dim">${W.broken ? 'Bộ đọc hình bị lỗi. Tắt rồi bật lại giúp mình.' : W.dark ? 'Hình nhận được đang đen. Để game ở chế độ cửa sổ hoặc toàn màn hình không viền, và đừng thu nhỏ game.' : W.found ? 'Mở shop trong game để xem gợi ý.' : W.tries < 16 ? `Đang dò vị trí shop, lượt ${W.tries}. Mở shop trong game và giữ nguyên.` : 'Vẫn chưa thấy shop. Bấm Xem hình để kiểm tra và khoanh vùng game.'}</p>`;
     const html = `${head}<div class="deals">${cards}</div>`;
-    if (html !== drawn) $('live').innerHTML = drawn = html;
+    if (html !== drawn) liveBox.innerHTML = drawn = html;
   }
-  $('live').addEventListener('click', (e) => {
+  liveBox.addEventListener('click', (e) => {
     const b = e.target.closest('[data-l]'), k = b?.dataset.l, id = b?.dataset.i;
     if (!k) return;
     if (k === 'card') { sel = id; syn = null; render(); }
     if (k === 'add') { W.ask = null; buy(C.byId(db())[id]); }
     if (k === 'no') W.ask = null;
+    if (k === 'area') return pickArea();
+    if (k === 'float') return floatLive();
     if (k === 'talent') $('talent').click();
     if (k === 'fresh') { W.fresh = false; $('reset').click(); }
     live();
