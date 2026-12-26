@@ -1,7 +1,7 @@
 // Gợi ý đồ, đội hình, khắc chế và tự điền đội hình mới: hàm thuần, không đụng giao diện.
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports;
-  const C = node ? require('./calc.js') : root.Calc, I = node ? require('./items.js') : root.Items;
+  const C = node ? require('./calc.js') : root.Calc, G = node ? require('./guide.js') : root.Guide, I = node ? require('./items.js') : root.Items;
   const byItem = Object.fromEntries(I.ITEMS.map((x) => [x.id, x])), byFoe = Object.fromEntries(I.FOES.map((x) => [x.id, x]));
   const rank = (id) => I.RARITY.indexOf(byItem[id].rar);
   const bySlot = (a, b) => rank(a) - rank(b); // N trước, UR sau: đúng thứ tự nhận đồ trong trận
@@ -119,6 +119,60 @@
     return { add: most(add), items: most(items), foes: list };
   }
 
+  // ---------- Hướng dẫn từng giai đoạn ----------
+  // Đội mẫu còn giữ chủ lực và cấp roll của nguồn thì dùng bài hướng dẫn, đội khác dùng nhịp chơi chung theo cấp roll.
+  function guideOf(comp, samples) {
+    const s = samples.find((x) => x.id === comp.id), g = G.GUIDES[comp.id];
+    return s && g && s.roll === comp.roll && s.core[0] === comp.core?.[0] ? g : null;
+  }
+  // Mỗi giai đoạn thêm: nhóm cấm, tướng cần gom, đồ cần lấy theo phẩm, talent rơi vào khoảng vòng đó
+  function stages(db, comp, board, foes, samples) {
+    const g = guideOf(comp, samples), map = C.byId(db), want = wantOf(db, comp, board, foes), tips = C.talentTips(db, empty(comp.roll), comp);
+    const list = g ? g.steps : G.BY_ROLL[comp.roll <= 6 ? 'low' : comp.roll <= 8 ? 'mid' : 'high'];
+    const targets = Object.keys(comp.targets).filter((id) => map[id]), late = (comp.late || []).filter((id) => map[id] && !comp.targets[id]);
+    const DROPS = [[3, 'N'], [3, 'R'], [15, 'R'], [21, recastOf(comp)], [25, 'SR'], [35, 'SSR']]; // vòng nhận đồ, vòng 21 trở đi là đúc lại
+    return list.map((x) => {
+      const inside = (r) => r >= x.r[0] && r <= x.r[1];
+      return {
+        ...x,
+        ban: x.ban ? (comp.noBan || !comp.srcBan ? { group: null } : { group: comp.srcBan }) : null,
+        gom: x.gom ? targets.map((id) => ({ id, star: comp.targets[id] })) : x.late ? late.map((id) => ({ id, star: 3 })) : [],
+        items: [...new Set(DROPS.filter(([r]) => inside(r)).map((d) => d[1]))].map((rar) => ({ rar, recast: rar === recastOf(comp) && inside(21), list: want[rar].slice(0, 4) })).filter((y) => y.list.length),
+        talents: [5, 15, 25, 35].filter(inside).map((r) => ({ r, side: r === 5 ? null : tips[r].side, why: tips[r].why })),
+      };
+    });
+  }
+
+  // ---------- Đấu với một đội địch ----------
+  // Tướng hợp nhất trên bàn để đeo một món
+  function holder(db, comp, board, item) {
+    const map = C.byId(db), fit = byItem[item].fit, v = (id) => (fit[kindOf(map[id])] || 0) * 10 + (comp.core?.includes(id) ? 6 : 0) + (comp.targets[id] || 0);
+    const id = [...new Set(board.map((x) => x.id))].filter((x) => (fit[kindOf(map[x])] || 0) >= 2).sort((a, b) => v(b) - v(a))[0];
+    return id || null;
+  }
+  // Thêm một quân thì bỏ con nào ra: không bỏ chủ lực hay tướng cần gom, mất ít mốc tộc hệ nhất
+  function swap(db, comp, board, id) {
+    if (board.some((x) => x.id === id)) return null;
+    const map = C.byId(db);
+    const score = (d) => d.reduce((s, x) => s + (x.show[x.to - 1] || 0) - (x.show[x.from - 1] || 0), 0);
+    return board.filter((x) => !comp.targets[x.id] && !comp.core?.includes(x.id) && !comp.late?.includes(x.id)).map((x) => {
+      const diff = C.traitDiff(db, board, [...board.filter((y) => y !== x), { key: id, id, r: x.r, c: x.c }]);
+      return { out: x.id, diff, v: score(diff) - map[x.id].cost * 0.1 };
+    }).sort((a, b) => b.v - a.v)[0] || null;
+  }
+  // side: 1 đội mình có lợi, -1 bất lợi, 0 nguồn không nói rõ
+  function duel(db, comp, board, foe, samples) {
+    const f = byFoe[foe], g = guideOf(comp, samples);
+    if (!f) return null;
+    const known = samples.some((x) => x.id === comp.id) && g;
+    return {
+      foe: f, side: known ? (f.good.includes(comp.id) ? 1 : f.bad.includes(comp.id) ? -1 : 0) : 0,
+      tip: g?.vs[foe] || '',
+      add: f.add.filter(([id]) => C.byId(db)[id] && !C.byId(db)[id].hidden).map(([id, why]) => ({ id, why, on: board.some((x) => x.id === id), swap: swap(db, comp, board, id) })),
+      items: f.items.map((id) => ({ id, who: holder(db, comp, board, id) })),
+    };
+  }
+
   // Xếp hạng đội hình theo quân đang có, đồ đang có và đội địch: [{ comp, score, why, bad }]
   function recommend(db, m, comps) {
     const map = C.byId(db), foes = (m.foes || []).map((f) => byFoe[f]).filter(Boolean), got = m.got || [];
@@ -141,6 +195,6 @@
     }).sort((a, b) => b.score - a.score);
   }
 
-  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, bySlot };
+  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, bySlot };
   if (node) module.exports = API; else root.Plan = API;
 })(this);

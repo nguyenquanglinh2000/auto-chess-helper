@@ -15,47 +15,28 @@
 </head>
 <body>
 <main id="app">
-  <header>
-    <button id="comp" class="comp" aria-label="Chọn đội hình"></button>
-    <button id="watch" class="icon" aria-label="Theo dõi trận" title="Theo dõi trận" hidden><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button id="tips" class="icon tips" aria-label="Gợi ý đội hình và khắc chế địch">Gợi ý</button>
-    <button id="undo" class="icon" aria-label="Hoàn tác"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2" transform="translate(0 -3)"/></svg></button>
-    <button id="menu" class="icon" aria-label="Cài đặt và dữ liệu">
-      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+  <header class="versus">
+    <button id="comp" aria-label="Chọn đội của bạn"></button>
+    <i>gặp</i>
+    <button id="foe" aria-label="Chọn đội địch"></button>
+    <button id="menu" class="icon" aria-label="Cài đặt và dữ liệu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
-  <div id="say" class="verdict"><button id="verdict" aria-live="polite"></button><button id="doBan" hidden></button></div>
-  <section id="live" class="live" aria-label="Shop đang ra" hidden></section>
-  <section class="level" aria-label="Cấp hiện tại">
-    <button id="lvDown" aria-label="Giảm 1 cấp">−</button>
-    <button id="pickLv" class="pickLv" aria-label="Chọn cấp"><span class="lv"><span>Cấp</span><b id="lv"></b></span><span id="odds" class="odds"></span></button>
-    <button id="lvUp" class="up" aria-label="Tăng 1 cấp">+1</button>
+  <section id="side" class="side">
+    <nav id="tabs" class="mainTabs"><button data-t="play">Giai đoạn</button><button data-t="vs">Khắc chế</button><button data-t="gear">Đồ</button><button data-t="board" class="phone">Bàn cờ</button></nav>
+    <div id="body"></div>
   </section>
-  <section id="goals" class="goals" aria-label="Tướng cần gom, theo thứ tự ưu tiên"></section>
-  <section id="panel" class="panel" aria-label="Tướng đang chọn"></section>
-  <div class="right">
-  <section id="board" class="board" data-zone="board" aria-label="Bàn cờ, hàng trên là tuyến trước"></section>
-  <section id="syn" class="syn" aria-label="Tộc hệ trên bàn cờ"></section>
-  <section class="fit" aria-label="Tướng ghép được, kéo lên bàn">
-    <button id="cap" class="cap"></button>
-    <div id="tray" class="tray" data-zone="tray"></div>
+  <section class="mine" aria-label="Bàn cờ của bạn">
+    <div id="board" class="board" aria-label="Bàn cờ, hàng trên là tuyến trước"></div>
+    <div id="syn" class="syn" aria-label="Tộc hệ trên bàn cờ"></div>
+    <div class="peekRow"><div id="peek" class="panel"></div><button id="edit">Sửa bàn</button></div>
   </section>
-  </div>
-  <footer>
-    <button id="ban"></button>
-    <button id="talent"></button>
-    <button id="gear"></button>
-    <button id="legends"></button>
-    <button id="reset">Trận mới</button>
-  </footer>
 </main>
 <dialog id="sheet"><div class="sheetHead"><h2 id="sheetTitle"></h2><button id="close">Xong</button></div><div id="sheetBody"></div></dialog>
 <script src="data.js"></script>
 <script src="calc.js"></script>
 <script src="items.js"></script>
+<script src="guide.js"></script>
 <script src="plan.js"></script>
-<script src="see-data.js"></script>
-<script src="see.js"></script>
 <script src="sync.js"></script>
 <script src="app.js"></script>
 </body>

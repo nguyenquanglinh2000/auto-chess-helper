@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { DATA, COMPS } = require('../data.js');
-const C = require('../calc.js'), I = require('../items.js'), P = require('../plan.js');
+const C = require('../calc.js'), I = require('../items.js'), P = require('../plan.js'), G = require('../guide.js');
 const ids = new Set(DATA.pieces.map((p) => p.id)), map = C.byId(DATA), name = (id) => map[id].name;
 const m0 = () => ({ level: 7, own: {}, seen: {}, legends: [], ban: null, fish: false, talent: {}, pos: {}, foes: [], got: [] });
 
@@ -73,6 +73,41 @@ test('khắc chế: món trị địch lên đầu, quân trị nhiều đội l
   const x = P.counter(DATA, ['dragon', 'mage']);
   assert.equal(x.add[0].foes.length, 2);
   assert.deepEqual(P.counter(DATA, []), { add: [], items: [], foes: [] });
+});
+test('hướng dẫn: đội mẫu nào cũng đủ giai đoạn, nối nhau từ vòng 1, đủ lên cấp, roll, cấm, gom, đồ, talent', () => {
+  assert.deepEqual(Object.keys(G.GUIDES).sort(), COMPS.map((c) => c.id).sort());
+  for (const g of [...Object.values(G.GUIDES).map((x) => x.steps), ...Object.values(G.BY_ROLL)]) {
+    assert.equal(g[0].r[0], 1);
+    for (let k = 1; k < g.length; k++) assert.equal(g[k].r[0], g[k - 1].r[1] + 1, g[k].at);
+    for (const x of g) for (const k of ['at', 'head', 'up', 'roll', 'play']) assert.ok(x[k], `${x.at}: ${k}`);
+  }
+  for (const c of COMPS) {
+    const l = P.stages(DATA, c, C.layout(DATA, c), [], COMPS), all = (k) => l.flatMap((x) => x[k]);
+    assert.ok(P.guideOf(c, COMPS), c.id);
+    assert.deepEqual(all('talents').map((t) => t.r), [5, 15, 25, 35], c.id);
+    assert.deepEqual(l.filter((x) => x.ban).map((x) => x.ban.group), [c.noBan ? null : c.srcBan], c.id);
+    for (const id of Object.keys(c.targets)) assert.ok(all('gom').some((x) => x.id === id), `${c.id}: ${id}`);
+    for (const r of ['N', 'R', 'SR', 'SSR']) assert.ok(all('items').some((x) => x.rar === r), `${c.id}: ${r}`);
+    for (const f of Object.keys(G.GUIDES[c.id].vs)) assert.ok(P.byFoe[f], f);
+  }
+});
+test('hướng dẫn: đội tự tạo dùng nhịp chung, đội mẫu sửa cấm và talent thì theo bản sửa', () => {
+  const mine = { ...COMPS[0], id: 'moi' }, on = C.layout(DATA, mine);
+  assert.equal(P.guideOf(mine, COMPS), null);
+  assert.ok(P.stages(DATA, mine, on, [], COMPS).length >= 3);
+  const x = P.stages(DATA, { ...COMPS[0], srcBan: 'Cave', talent: { 15: 1, 25: 0, 35: 1 } }, on, [], COMPS);
+  assert.equal(x.find((y) => y.ban).ban.group, 'Cave');
+  assert.deepEqual(x.flatMap((y) => y.talents).slice(1).map((t) => t.side), [1, 0, 1]);
+  const vs = P.stages(DATA, COMPS[0], on, ['insect'], COMPS).flatMap((y) => y.items).find((y) => y.rar === 'SR');
+  assert.equal(vs.list[0].id, 'twin-fangs');
+});
+test('đấu: không bao giờ khuyên bỏ chủ lực hay tướng cần gom, đồ đeo cho quân có trên bàn', () => {
+  for (const c of COMPS) for (const f of I.FOES) {
+    const on = C.layout(DATA, c), d = P.duel(DATA, c, on, f.id, COMPS), has = new Set(on.map((x) => x.id));
+    for (const x of d.add) { assert.equal(x.on, has.has(x.id)); if (x.swap) assert.ok(has.has(x.swap.out) && !c.targets[x.swap.out] && !c.core.includes(x.swap.out)); }
+    for (const x of d.items) assert.ok(!x.who || has.has(x.who));
+  }
+  assert.equal(P.duel(DATA, COMPS[0], [], 'khong-co', COMPS), null);
 });
 test('gợi ý đội hình theo quân, đồ, đội địch', () => {
   const top = (x) => P.recommend(DATA, { ...m0(), ...x }, COMPS)[0].comp.id;

@@ -222,20 +222,6 @@
     return Object.entries(out).map(([key, l]) => ({ key, list: l })).sort((x, y) => !x.key - !y.key || (mode === 'cost' ? x.key - y.key : x.key.localeCompare(y.key)));
   }
 
-  // Tướng vừa ra shop: { act: 'buy' | 'maybe' | 'skip', why }. on: quân trên bàn của đội hình.
-  function shopAdvice(db, m, comp, on, id) {
-    const own = m.own[id] || 0, target = comp.targets[id], late = !target && (comp.late || []).includes(id);
-    const planned = on.some((x) => x.id === id) || (comp.bridge || []).includes(id);
-    const goal = target || (late ? 3 : (comp.ones || []).includes(id) ? 1 : planned ? 2 : 0), need = [0, 1, 3, 9][goal];
-    const up = own === 8 ? 'Lên 3★' : own === 2 ? 'Lên 2★' : '';
-    if (!goal) return up ? { act: 'maybe', why: up } : { act: 'skip', why: own ? `Có ${own}` : 'Không cần' };
-    if (own >= need) return { act: 'skip', why: 'Đủ rồi' };
-    if (up) return { act: 'buy', why: up };
-    if (target || own === 0) return { act: 'buy', why: own || target ? `${own}/${need}` : 'Đủ bàn' };
-    return { act: 'maybe', why: `${own}/${need}` };
-  }
-
-  // Nhánh talent nên chọn ở mỗi mốc: { 5|15|25|35: { side: 0 trái | 1 phải, why, src: theo nguồn đội hình } }.
   function talentTips(db, m, comp) {
     const map = byId(db), src = comp.talent || {};
     const ids = Object.keys(comp.targets).filter((id) => map[id]);
@@ -252,35 +238,7 @@
     };
   }
 
-  // Mốc kế tiếp chưa chọn, sau mốc cao nhất đã chọn.
-  const nextTalent = (m) => [5, 15, 25, 35].find((r) => r > Math.max(0, ...Object.keys(m.talent || {}).map(Number)));
-
-  // Kết luận một dòng cho màn hình chính.
-  function verdict(db, m, comp) {
-    const map = byId(db);
-    const level = Math.max(m.level, comp.roll);
-    const infos = Object.entries(comp.targets).filter(([id]) => map[id])
-      .map(([id, star]) => targetInfo(db, m, map[id], star, { level }));
-    const open = infos.filter((t) => t.status !== 'done');
-    const bans = rankBans(db, m, comp);
-    if (!infos.length) return { ban: null, action: 'empty', open, bans, level };
-    if (!open.length) return { ban: null, action: 'done', open, bans, level };
-    const now = bottleneck(db, m, comp, { level });
-    // Nhóm cấm người dùng tự chọn cho đội hình thì theo, miễn là còn có ích
-    const best = (comp.myBan && bans.find((b) => b.group === comp.srcBan)) || bans.find((b) => !b.warn.length);
-    // Chỉ khuyên cấm khi vàng tiết kiệm lớn hơn giá cấm; đổi cấm thì trừ phần lợi đang có.
-    const blocked = !!m.ban && open.some((t) => inGroup(map[t.id], m.ban));
-    const current = blocked ? null : bans.find((b) => b.group === m.ban);
-    const canBan = !comp.noBan && (m.fish || m.level >= BAN_FROM_LEVEL);
-    const ban = canBan && best && best.group !== m.ban && best.net - (current ? current.saved : 0) > 0 ? best : null;
-    return {
-      ban, blocked, open, bans, level, shops: now,
-      action: m.level < comp.roll ? 'level' : 'roll',
-      trouble: open.find((t) => t.status === 'out') || open.find((t) => t.status === 'tight') || null,
-    };
-  }
-
-  const API = { COPIES, ROLL_COST, LEGENDS_PER_MATCH, synergies, inGroup, left, tierTotal, slotChance, shopChance, need, shopsNeeded, targetInfo, banCost, bottleneck, rankBans, verdict, byId, oddsAt, idOf, freeCell, layout, fits, traits, traitDiff, talentTips, nextTalent, groupPieces, shopAdvice };
+  const API = { COPIES, ROLL_COST, LEGENDS_PER_MATCH, synergies, inGroup, left, tierTotal, slotChance, shopChance, need, shopsNeeded, targetInfo, banCost, bottleneck, rankBans, byId, oddsAt, idOf, freeCell, layout, fits, traits, traitDiff, talentTips, groupPieces };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Calc = API;
 })(this);

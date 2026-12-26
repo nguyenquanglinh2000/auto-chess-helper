@@ -98,37 +98,6 @@ test('Fishing Prohibited: cấm miễn phí', () => {
   assert.ok(C.rankBans(DATA, match({ fish: true }), comp('beast')).every((b) => b.cost === 0 && b.breakEven === 0));
 });
 
-test('kết luận: dưới cấp roll thì lên cấp, đúng cấp thì roll, đủ bài thì xong', () => {
-  const c = comp('beast');
-  assert.equal(C.verdict(DATA, match({ level: 6 }), c).action, 'level');
-  assert.equal(C.verdict(DATA, match({ level: 8 }), c).action, 'roll');
-  assert.equal(C.verdict(DATA, match({ level: 8, own: { razorclaw: 9, venomancer: 3 } }), c).action, 'done');
-});
-
-test('đang cấm đúng nhóm tốt nhất thì không khuyên đổi', () => {
-  const c = comp('beast');
-  const best = C.verdict(DATA, match({ level: 8, fish: true }), c).ban;
-  assert.ok(best);
-  assert.equal(C.verdict(DATA, match({ level: 8, ban: best.group }), c).ban, null);
-});
-
-test('dự tính xem ít shop thì không đáng cấm', () => {
-  const c = comp('beast');
-  assert.equal(C.verdict({ ...DATA, horizon: 5 }, match({ level: 8 }), c).ban, null);
-  assert.ok(C.verdict({ ...DATA, horizon: 80 }, match({ level: 8 }), c).ban);
-});
-
-test('đang cấm trúng tướng mình cần thì báo blocked', () => {
-  assert.equal(C.verdict(DATA, match({ level: 8, ban: 'Beast' }), comp('beast')).blocked, true);
-});
-
-test('chưa tới cấp 4 thì chưa khuyên cấm, trừ khi cấm miễn phí', () => {
-  const c = comp('bomber');
-  assert.equal(C.verdict(DATA, match({ level: 2 }), c).ban, null);
-  assert.ok(C.verdict(DATA, match({ level: 2, fish: true }), c).ban);
-  assert.ok(C.verdict(DATA, match({ level: 4 }), c).ban);
-});
-
 test('Undead không ra trong shop và không chiếm tỉ lệ', () => {
   const m = match({ level: 8 });
   const undead = DATA.pieces.filter((p) => p.race.includes('Undead'));
@@ -249,16 +218,12 @@ test('mọi tộc hệ của tướng đều có mốc và biểu tượng', () 
   }
 });
 
-test('talent: đội nào cũng có gợi ý đủ 4 mốc, theo nguồn nếu có, mốc 5 theo bài đang có', () => {
+test('talent: đội nào cũng có gợi ý đủ 4 mốc, theo nguồn nếu có', () => {
   for (const c of COMPS) {
-    const tips = C.talentTips(DATA, match(), c);
-    for (const r of [5, 15, 25, 35]) assert.ok([0, 1].includes(tips[r].side) && tips[r].why, `${c.name} ${r}`);
-    for (const r of [15, 25, 35]) if (c.talent) assert.equal(tips[r].side, c.talent[r], `${c.name} ${r}`);
+    const t = C.talentTips(DATA, match(), c);
+    assert.deepEqual(Object.keys(t), ['5', '15', '25', '35']);
+    for (const [r, side] of Object.entries(c.talent || {})) assert.equal(t[r].side, side, c.name);
   }
-  const k = COMPS.find((c) => c.id === 's-knight');
-  assert.equal(C.talentTips(DATA, match(), k)[5].side, 1);
-  assert.equal(C.talentTips(DATA, match({ own: { 'light-blade': 3, 'hell-knight': 4 } }), k)[5].side, 0);
-  assert.deepEqual([{}, { 5: 1 }, { 15: 0 }, { 35: 1 }].map((talent) => C.nextTalent({ talent })), [5, 15, 25, undefined]);
 });
 
 test('xếp tướng ngoài bàn: theo giá rồi tộc rồi hệ, đủ mọi tướng, nhóm không tên đứng cuối', () => {
@@ -275,16 +240,4 @@ test('xếp tướng ngoài bàn: theo giá rồi tộc rồi hệ, đủ mọi 
     assert.equal(groups.at(-1).key, '');
     for (const g of groups) assert.ok(g.list.every((p, i) => !i || g.list[i - 1].cost <= p.cost), g.key);
   }
-});
-
-test('gợi ý mua trong shop: tướng cần gom, sắp lên sao, để ghép, đủ rồi, không cần', () => {
-  const k = COMPS.find((c) => c.id === 's-knight'), on = C.layout(DATA, k), ask = (id, n = 0) => C.shopAdvice(DATA, match({ own: { [id]: n } }), k, on, id);
-  assert.deepEqual(ask('light-blade'), { act: 'buy', why: '0/9' });
-  assert.deepEqual(ask('light-blade', 8), { act: 'buy', why: 'Lên 3★' });
-  assert.equal(ask('light-blade', 9).act, 'skip');
-  assert.deepEqual(ask('berserker'), { act: 'buy', why: 'Đủ bàn' });
-  assert.equal(ask('berserker', 1).act, 'maybe');
-  assert.deepEqual(ask('berserker', 2), { act: 'buy', why: 'Lên 2★' });
-  assert.equal(ask('bobo').act, 'skip');
-  assert.equal(ask('bobo', 2).act, 'maybe');
 });
