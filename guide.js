@@ -98,7 +98,7 @@
       vs: {},
     },
     's-assassin': {
-      when: ['Vòng 3 có đồ đánh thường như Cursed Vampire Mask hoặc Thunder Hammer', 'Abyssalcrawler, Sunchaser Samurai, Ancient Dominator về nhiều', 'Đã thấy Assassin 5$'],
+      when: ['Vòng 3 có đồ đánh thường như Cursed Vampire Mask hoặc Thunder Hammer', 'Abyssalcrawler, Sunchaser Servant, Ancient Dominator về nhiều', 'Đã thấy Assassin 5$'],
       steps: [
         { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Tới vòng 11 phải đủ kinh nghiệm lên cấp 6', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Assassin 3 hoặc Goblin với tướng khỏe nhất đang có' },
         { at: 'Cấp 6', r: [11, 19], head: 'Roll ở cấp 6 gom 3★', up: 'Ở lại cấp 6 tới khi đủ 3 con 3★. Bài xấu thì chỉ cần Abyssalcrawler 3★, muộn nhất vòng 20', roll: 'Có khoảng 50$ thì cấm rồi roll. Chỉ roll phần tiền trên 40$', play: 'Assassin 6. Dư chỗ thì giữ Unknown Horror, Sunchaser Shaman, Khan', ban: true, gom: true },
@@ -332,6 +332,29 @@
     },
   };
   // Đội tự tạo: nhịp chơi chung của nguồn theo cấp roll.
+  // Dấu hiệu nên đi đội này, cùng nguồn. items: đồ có sớm. fives: tướng 5$ có trong trận. ups: quân về nhiều.
+  // need: bắt buộc phải có. avoid: tướng 5$ có trong trận thì không nên. low: hợp khi máu thấp, bài xấu. late: chỉ để chuyển sang cuối trận.
+  const SIGNS = {
+    's-hunter': { items: ['dwarf-oath'], ups: ['dwarf-sniper', 'skull-hunter'], avoid: ['storm-shaman', 'empress-light'] },
+    's-knight': { items: ['dwarf-oath'], ups: ['light-blade'] },
+    's-wings': { ups: ['warpwood-sage', 'qin-xuan'], low: true },
+    's-dragon-god': { items: ['undead-pact'], fives: ['god-of-thunder', 'frostblaze-dragon'], need: ['undead-pact'] },
+    's-dragon-soul': { items: ['undead-pact'], need: ['undead-pact'], avoid: ['god-of-thunder'] },
+    's-assassin': { items: ['vampire-mask', 'thunder-hammer', 'bone-chain', 'turbo'], ups: ['abyssalcrawler', 'sun-chaser-samurai', 'ancient-dominator'], fives: ['shining-assassin', 'phantom-queen', 'water-spirit'] },
+    's-cave': { ups: ['swordman'] },
+    's-mage': { ups: ['thunder-spirit'], low: true },
+    's-venom': { items: ['undead-pact'], ups: ['venom'], fives: ['frostblaze-dragon', 'god-of-thunder'] },
+    's-warrior': { ups: ['the-exile', 'sacred-lancer', 'swordman', 'doom-arbiter', 'pirate-captain'], fives: ['berserker', 'mountain-chief'] },
+    's-knight-star': { ups: ['cannon-granny', 'dragon-knight', 'hell-knight', 'light-blade'], fives: ['argali-knight', 'berserker', 'tsunami-stalker', 'shining-assassin'] },
+    's-knight-ice': { items: ['dwarf-oath'], ups: ['light-blade'], fives: ['berserker'], need: ['berserker'] },
+    's-heli': { items: ['dwarf-oath'], fives: ['helicopter'], need: ['helicopter'] },
+    's-wings-pure': { ups: ['warpwood-sage', 'qin-xuan', 'taboo-witcher'], fives: ['shining-assassin', 'water-spirit', 'the-scryer'] },
+    's-divinity': { fives: ['god-of-thunder', 'primeval-whisper', 'storm-shaman', 'tsunami-stalker', 'mountain-chief'] },
+    's-civet': { fives: ['empress-light'], need: ['empress-light'], avoid: ['helicopter'] },
+    's-insect': { items: ['mother-egg'], fives: ['the-scryer'], need: ['mother-egg'] },
+    's-shaman': { ups: ['jade-army'], fives: ['storm-shaman', 'empress-light'] },
+    's-primordial': { late: true },
+  };
   const BY_ROLL = {
     low: [
       { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Tới vòng 11 phải đủ kinh nghiệm lên cấp 6', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Ghép 3 quân cùng hệ với tướng khỏe nhất đang có. Bài xấu thì thua có chủ đích để dồn tiền' },
@@ -353,6 +376,6 @@
       { at: 'Cuối trận', r: [30, 99], head: 'Lên cấp hoặc tìm 3★', up: 'Dư tiền thì lên cấp để thêm tộc hệ', roll: 'Roll khi còn tướng chính chưa đủ sao', play: 'Thêm quân 5$', late: true },
     ],
   };
-  const API = { GUIDES, BY_ROLL };
+  const API = { GUIDES, BY_ROLL, SIGNS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Guide = API;
 })(this);

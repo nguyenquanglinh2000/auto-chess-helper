@@ -109,6 +109,32 @@ test('đấu: không bao giờ khuyên bỏ chủ lực hay tướng cần gom, 
   }
   assert.equal(P.duel(DATA, COMPS[0], [], 'khong-co', COMPS), null);
 });
+test('nên chơi đội nào: dấu hiệu đúng mã, theo đúng căn cứ của nguồn', () => {
+  assert.deepEqual(Object.keys(G.SIGNS).sort(), COMPS.map((c) => c.id).sort());
+  for (const [id, s] of Object.entries(G.SIGNS)) {
+    for (const x of s.items || []) assert.ok(P.byItem[x], `${id}: ${x}`);
+    for (const x of s.ups || []) assert.ok(map[x].cost < 5, `${id}: ${x}`);
+    for (const x of [...(s.fives || []), ...(s.avoid || [])]) assert.equal(map[x].cost, 5, `${id}: ${x}`);
+    for (const x of s.need || []) assert.ok(s.items?.includes(x) || s.fives?.includes(x), `${id}: ${x}`);
+  }
+  const l = P.signList(DATA, COMPS, COMPS), ask = (x) => P.suggest(DATA, { items: [], fives: [], ups: [], relic: '', low: false, foes: [], ...x }, COMPS, COMPS), top = (x) => ask(x)[0].comp.id;
+  assert.ok(l.items.includes('mother-egg') && l.fives.includes('helicopter') && l.ups.includes('light-blade'));
+  assert.equal(top({ items: ['mother-egg'], relic: 'tien' }), 's-insect');
+  assert.equal(top({ items: ['dwarf-oath'], ups: ['light-blade'], relic: 'gom' }), 's-knight');
+  assert.equal(top({ items: ['dwarf-oath'], ups: ['dwarf-sniper'], relic: 'gom' }), 's-hunter');
+  assert.equal(top({ items: ['undead-pact'], fives: ['god-of-thunder'], relic: 'tien' }), 's-dragon-god');
+  assert.equal(top({ items: ['undead-pact'], ups: ['venom'], relic: 'gom' }), 's-venom');
+  assert.equal(top({ ups: ['thunder-spirit'], low: true }), 's-mage');
+  assert.equal(top({ ups: ['swordman'], relic: 'gom' }), 's-cave');
+  assert.equal(top({ ups: ['swordman'], relic: 'tien' }), 's-warrior');
+  assert.equal(top({ fives: ['helicopter'], items: ['dwarf-oath'], relic: 'tien' }), 's-heli');
+  assert.equal(top({ fives: ['empress-light'], relic: 'tien' }), 's-civet');
+  assert.notEqual(top({ fives: ['empress-light', 'helicopter'], relic: 'tien' }), 's-civet');
+  assert.ok(!ask({}).some((x) => x.comp.id === 's-primordial'));
+  for (const x of ask({ relic: 'tien' })) if (G.SIGNS[x.comp.id].need) assert.ok(x.miss.length && x.score < 0, x.comp.id);
+  const mine = { ...COMPS[0], id: 'moi' };
+  assert.equal(P.suggest(DATA, { items: [], fives: [], ups: ['bobo'], relic: '', low: false, foes: [] }, [mine], COMPS)[0].why.length, 1);
+});
 test('gợi ý đội hình theo quân, đồ, đội địch', () => {
   const top = (x) => P.recommend(DATA, { ...m0(), ...x }, COMPS)[0].comp.id;
   assert.equal(top({ own: { venom: 5, ronin: 3, hawk: 3 } }), 's-venom');

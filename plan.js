@@ -173,6 +173,44 @@
     };
   }
 
+  // ---------- Nên chơi đội nào ----------
+  // a: { items, fives, ups: mã đã chạm; relic: 'gom' | 'tien' | ''; low: máu thấp, bài xấu; foes }
+  const signOf = (db, comp, samples) => {
+    if (guideOf(comp, samples)) return G.SIGNS[comp.id];
+    const map = C.byId(db); // đội tự tạo: dựa vào chính quân của đội
+    return { ups: Object.keys(comp.targets).filter((id) => map[id]?.cost < 5), fives: [...new Set(C.layout(db, comp).map((x) => x.id))].filter((id) => map[id].cost === 5) };
+  };
+  // Các mục cho người chơi chạm: chỉ những thứ làm thay đổi kết quả
+  function signList(db, comps, samples) {
+    const all = comps.map((c) => signOf(db, c, samples)), map = C.byId(db), of = (k) => [...new Set(all.flatMap((s) => s[k] || []))];
+    const pieces = (l) => l.filter((id) => map[id]).sort((x, y) => map[x].cost - map[y].cost);
+    return { items: of('items'), fives: pieces([...new Set([...of('fives'), ...of('avoid')])]), ups: pieces(of('ups')) };
+  }
+  function suggest(db, a, comps, samples) {
+    const map = C.byId(db), nm = (id) => map[id]?.name || byItem[id]?.name || id, names = (l) => l.map(nm).join(', ');
+    const vs = Object.fromEntries(recommend(db, { own: {}, seen: {}, foes: a.foes, got: [] }, comps).map((x) => [x.comp.id, x]));
+    return comps.filter((c) => !signOf(db, c, samples).late && C.layout(db, c).length).map((comp, k) => {
+      const s = signOf(db, comp, samples), hit = (key) => (s[key] || []).filter((id) => a[key].includes(id)), why = [], bad = [];
+      const items = hit('items'), fives = hit('fives'), ups = hit('ups'), avoid = (s.avoid || []).filter((id) => a.fives.includes(id));
+      const miss = (s.need || []).filter((id) => !a.items.includes(id) && !a.fives.includes(id));
+      let score = -k * 0.01;
+      if (items.length) { score += 4 + items.length; why.push(`Có ${names(items)}`); }
+      if (ups.length) { score += Math.min(8, ups.reduce((t, id) => t + (comp.core?.includes(id) ? 4 : 3), 0)); why.push(`${names(ups)} về nhiều`); }
+      if (fives.length) { score += Math.min(7, 2.5 + fives.length * 1.5); why.push(`Trận có ${names(fives)}`); }
+      if (a.relic) {
+        const fit = (a.relic === 'tien') === (comp.roll >= 9);
+        score += fit ? 5 : -5;
+        (fit ? why : bad).push(a.relic === 'tien' ? (fit ? 'Thánh vật giúp lên cấp 9 kịp vòng 21' : 'Thánh vật kinh nghiệm, tiền hợp với đội cấp 9 hơn') : (fit ? `Thánh vật giúp gom 3★ ở cấp ${comp.roll}` : 'Không có thánh vật kinh nghiệm, tiền thì khó lên cấp 9 kịp'));
+      }
+      if (a.low && s.low) { score += 5; why.push('Đủ bài sớm ở cấp 7, dễ thoát nhóm cuối'); }
+      if (avoid.length) { score -= 5; bad.push(`Trận có ${names(avoid)} nên kém hợp`); }
+      if (miss.length) { score -= 10; bad.push(`Bắt buộc có ${names(miss)}`); }
+      const v = vs[comp.id];
+      score += (v.score + comps.indexOf(comp) * 0.01) * 0.7;
+      return { comp, score, why: [...why, ...v.why], bad: [...bad, ...v.bad], miss };
+    }).sort((x, y) => y.score - x.score);
+  }
+
   // Xếp hạng đội hình theo quân đang có, đồ đang có và đội địch: [{ comp, score, why, bad }]
   function recommend(db, m, comps) {
     const map = C.byId(db), foes = (m.foes || []).map((f) => byFoe[f]).filter(Boolean), got = m.got || [];
@@ -195,6 +233,6 @@
     }).sort((a, b) => b.score - a.score);
   }
 
-  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, bySlot };
+  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, signList, suggest, bySlot };
   if (node) module.exports = API; else root.Plan = API;
 })(this);

@@ -18,6 +18,7 @@ Trang web hướng dẫn chơi Auto Chess (Dragonest/Drodo): chọn đội của
 - `app.js`, `style.css`, `index.html`: giao diện.
 
 ## Cần biết
+- "Nên chơi đội nào?" chấm điểm theo dấu hiệu trong bài gốc: đồ vòng 3, quân về nhiều, tướng 5$ có trong trận, thánh vật vòng 10, máu, đội địch. Dấu hiệu lấy từ nguồn, trọng số do app tự đặt.
 - Khoảng vòng của từng giai đoạn là gần đúng, bài gốc chủ yếu chia theo cấp. Cấm, tướng cần gom, đồ và talent lấy từ đội hình nên sửa đội hình thì hướng dẫn đổi theo.
 - Đổi chủ lực hoặc cấp roll của đội mẫu thì bài hướng dẫn riêng không còn đúng, app chuyển sang nhịp chơi chung.
 - "Thay cho" trong phần Khắc chế là app tự tính: không bỏ chủ lực hay tướng cần gom, chọn con mất ít mốc tộc hệ nhất.

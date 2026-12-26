@@ -8,7 +8,7 @@
   const MAX_TARGETS = 8;
 
   // ---------- Lưu trữ ----------
-  let S = { comps: clone(COMPS), compId: COMPS[0].id, db: null, foes: [], stage: 0 };
+  let S = { comps: clone(COMPS), compId: COMPS[0].id, db: null, foes: [], stage: 0, pick: null };
   try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* dữ liệu hỏng: dùng mặc định */ }
   // Dữ liệu lưu hoặc sao lưu từ bản cũ: đổi sang art trong máy, đánh dấu tướng không bán trong shop.
   const refresh = (d) => {
@@ -266,6 +266,40 @@
     });
   }
   $('foe').onclick = pickFoe;
+
+  // ---------- Nên chơi đội nào: chạm những gì đang có, xếp hạng lại ngay ----------
+  const NO_PICK = { items: [], fives: [], ups: [], relic: '', low: false };
+  const answers = () => ({ ...NO_PICK, ...S.pick, foes: foes() });
+  function which() {
+    const d = db(), map = C.byId(d), a = answers(), l = Plan.signList(d, S.comps, COMPS);
+    const any = a.items.length || a.fives.length || a.ups.length || a.relic || a.low || a.foes.length;
+    const top = any ? Plan.suggest(d, a, S.comps, COMPS).filter((x) => x.why.length && !x.miss.length && x.score > 0).slice(0, 3) : [];
+    const chip = (k, id, img, name) => `<button class="foe ${a[k].includes(id) ? 'on' : ''}" data-k="${k}" data-id="${esc(id)}" aria-pressed="${a[k].includes(id)}">${img}<span>${esc(name)}</span></button>`;
+    const one = (k, v, name, note) => `<button class="foe big ${a[k] === v ? 'on' : ''}" data-one="${k}" data-v="${v}" aria-pressed="${a[k] === v}"><span>${name}<small>${note}</small></span></button>`;
+    const pieces = (k) => `<div class="foes">${l[k].map((id) => chip(k, id, face(map[id]), map[id].name)).join('')}</div>`;
+    sheet('Nên chơi đội nào?', `<div class="rank" aria-live="polite">${top.length ? top.map((x, k) => `<div class="row ${k ? '' : 'best'}"><span><b>${k + 1}. ${esc(x.comp.name)}</b> <small>roll cấp ${x.comp.roll}</small><br><span class="hi">${esc(x.why.slice(0, k ? 1 : 4).join('. '))}</span>${x.bad.length && !k ? `<br><span class="err">${esc(x.bad.join('. '))}</span>` : ''}</span><button data-use="${esc(x.comp.id)}">${x.comp.id === S.compId ? 'Đang chơi' : 'Chơi'}</button></div>`).join('') : `<p>${any ? 'Chưa có đội nào thật hợp. Chạm thêm những gì bạn đang có.' : 'Chạm những gì bạn đang có, không cần trả lời hết. Đội hợp nhất hiện ở đây.'}</p>`}</div>
+      <h3>Đồ có từ vòng 3</h3><div class="foes">${l.items.map((id) => chip('items', id, itemImg(id), itemOf(id).name)).join('')}</div>
+      <h3>Quân về nhiều, đã 2★ hoặc sắp 2★</h3>${pieces('ups')}
+      <h3>Tướng 5$ có trong trận này</h3>${pieces('fives')}
+      <h3>Thánh vật vòng 10</h3><div class="foes">${one('relic', 'gom', 'Giúp gom quân hoặc cho đồ', 'Hợp đội roll cấp 6, 7')}${one('relic', 'tien', 'Cho kinh nghiệm hoặc tiền', 'Hợp đội cấp 9')}</div>
+      <h3>Tình hình ở vòng 10</h3><div class="foes">${one('low', true, 'Máu thấp hoặc bài xấu', 'Cần đội đủ bài sớm')}</div>
+      <h3>Địch đang chơi</h3>${foeGrid()}
+      <div class="acts"><button data-clear>Trận mới, bỏ chọn hết</button></div>`, (e) => {
+      const t = e.target.closest('button')?.dataset;
+      if (!t) return;
+      if (t.use) { use(t.use); $('sheet').close(); return toTop(); }
+      const p = { ...NO_PICK, ...S.pick };
+      if (t.k) p[t.k] = flip(p[t.k], t.id);
+      else if (t.one === 'low') p.low = !p.low;
+      else if (t.one) p.relic = p.relic === t.v ? '' : t.v;
+      else if (t.foe) S.foes = flip(foes(), t.foe);
+      else if ('clear' in t) { Object.assign(p, NO_PICK); S.foes = []; }
+      else return;
+      S.pick = p; save();
+      const y = $('sheetBody').scrollTop; which(); $('sheetBody').scrollTop = 'clear' in t ? 0 : y;
+    });
+  }
+  $('which').onclick = which;
 
   // ---------- Kéo thả trong màn sửa đội hình ----------
   // Mỗi vùng: drop(key, hàng, cột), out(key) khi thả ra ngoài, tap(key).
@@ -582,7 +616,7 @@
         (e) => { q = e.target.value.trim().toLowerCase(); $('dList').innerHTML = list(); });
     } else if (tab === 'help') {
       const li = (h, t) => `<div class="row"><span><b>${h}</b><br><span class="dim">${t}</span></span></div>`;
-      sheet('Cách dùng', `${tabs(tab)}<h3>Trong trận</h3>${li('Đội của bạn', 'Chạm để chọn. Phần Giai đoạn cho biết lúc nào lên cấp, lúc nào roll, cấm gì, gom con nào, lấy đồ gì. Qua giai đoạn mới thì chạm mốc tiếp theo.')}${li('Đội địch', 'Chọn các đội đang gặp. Phần Khắc chế chỉ cách đánh, quân nên thêm và đồ trị, danh sách đồ cũng xếp lại theo địch.')}${li('Chạm một quân trên bàn', 'Xem vai trò và đồ của quân đó. Chạm một tộc hệ để xem tác dụng.')}
+      sheet('Cách dùng', `${tabs(tab)}<h3>Trong trận</h3>${li('Nên chơi đội nào?', 'Chạm đồ, quân, tướng 5$, thánh vật đang có. App xếp hạng ba đội hợp nhất và nói lý do. Sang trận mới thì chạm Bỏ chọn hết ở cuối bảng.')}${li('Đội của bạn', 'Chạm để chọn. Phần Giai đoạn cho biết lúc nào lên cấp, lúc nào roll, cấm gì, gom con nào, lấy đồ gì. Qua giai đoạn mới thì chạm mốc tiếp theo.')}${li('Đội địch', 'Chọn các đội đang gặp. Phần Khắc chế chỉ cách đánh, quân nên thêm và đồ trị, danh sách đồ cũng xếp lại theo địch.')}${li('Chạm một quân trên bàn', 'Xem vai trò và đồ của quân đó. Chạm một tộc hệ để xem tác dụng.')}
         <h3>Nhiều máy</h3>${li('Bảng Đồng bộ', 'Tạo mã trên một máy, nhập mã đó ở máy kia. Đội hình tự cập nhật khi mở app.')}
         <h3>Khi xếp bàn</h3>${li('Kéo quân', 'Từ dãy dưới lên bàn để thêm, sang ô khác để đổi chỗ, ra ngoài để bỏ. Trong lúc kéo, dải tộc hệ hiện sẵn mốc được hoặc mất.')}${li('Dấu + trên tướng', 'Đưa con này lên bàn là tộc hệ đó lên mốc 3 quân trở lên.')}${li('Chạm một tộc hệ', 'Sáng các quân thuộc tộc đó và lọc ra tướng còn thêm được.')}
         ${li('Tự điền', 'Chỉ cần kéo quân lên bàn. Sao, đồ, talent, cấm và cấp roll tự điền, chạm dòng "Tự điền" để sửa.')}
