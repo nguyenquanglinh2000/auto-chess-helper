@@ -13,7 +13,7 @@ Trang web hướng dẫn chơi Auto Chess (Dragonest/Drodo): chọn đội của
 - `art/`: chân dung 117 tướng, cắt từ ảnh thẻ trong game; `art/syn/` là biểu tượng tộc hệ từ trang chính thức. Dùng được khi không có mạng.
 - `calc.js`: phần tính toán. Test: `node --test tests/calc.test.js tests/sync.test.js tests/pwa.test.js tests/plan.test.js`.
 - `items.js`: 76 món đồ, đồ của từng đội hình mẫu, cách khắc chế 17 đội địch. Nguồn: các bài mùa S39, S40 của kinpira_pirapira trên note.com. Tên tiếng Anh của đồ là tạm dịch, nhận theo hình. `art/item/` là biểu tượng.
-- `guide.js`: cách chơi từng giai đoạn của 9 đội mẫu và cách đánh với từng đội địch, viết lại từ các bài S39, S40 cùng nguồn. Đội tự tạo dùng nhịp chơi chung theo cấp roll.
+- `guide.js`: cách chơi từng giai đoạn của 19 đội mẫu và cách đánh với từng đội địch, viết lại từ các bài S39, S40 cùng nguồn. Đội tự tạo dùng nhịp chơi chung theo cấp roll.
 - `plan.js`: ghép hướng dẫn với cấm, đồ, talent của đội, chia đồ, xếp hạng đội hình, khắc chế, tự điền đội hình mới.
 - `app.js`, `style.css`, `index.html`: giao diện.
 

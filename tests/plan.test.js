@@ -31,7 +31,7 @@ test('Cursed Vampire Mask chỉ đưa cho tướng không cần kỹ năng', () 
   for (const p of Object.values(I.PLANS)) for (const [who, l] of Object.entries(p.on)) if (l.includes('vampire-mask')) assert.ok(I.MASK.includes(who), who);
 });
 
-test('kéo quân vào là tự đủ: xếp lại 9 bàn mẫu từ số không', () => {
+test('kéo quân vào là tự đủ: xếp lại mọi bàn mẫu từ số không', () => {
   for (const s of COMPS) {
     const c = { id: 'moi', name: 'x', roll: 7, targets: {}, bridge: [], core: [], late: [], board: s.board, auto: Object.fromEntries(P.AUTO.map((k) => [k, true])) };
     const on = C.layout(DATA, c);

@@ -24,7 +24,8 @@ test('cấm Insectoid tốn 8$ với 2 tướng 3$ và 2 tướng 4$', () => {
 });
 
 test('giá cấm khớp nguồn 10/2025 ở các nhóm ít đổi, trước và sau khi lộ 5$', () => {
-  const cases = { Dwarf: [2, 4], Civet: [2, 4], Human: [14, 16], Cave: [10, 14], Pandaman: [10, 10], Feathered: [20, 24] };
+  // Feathered: nguồn ghi 24, sau đó Water Spirit (5$) vào Wings nên thêm 2.
+  const cases = { Dwarf: [2, 4], Civet: [2, 4], Human: [14, 16], Cave: [10, 14], Pandaman: [10, 10], Feathered: [20, 26] };
   for (const [g, [lo, hi]] of Object.entries(cases)) {
     assert.equal(C.banCost(DATA, match(), g), lo, g);
     assert.equal(C.banCost(DATA, match({ legends: allLegends }), g), hi, g);
@@ -188,6 +189,16 @@ test('tộc hệ của đội hình mẫu khớp ảnh trong game', () => {
     's-cave': 'Cave 6, Demon 1, Divinity 4, Priest 2, Warrior 3, Wizard 2',
     's-mage': 'Mage 9, Wizard 4',
     's-venom': 'Assassin 3, Demon 1, Dragon 3, Mage 3, Night Demon 2, Warlock 2, Watcher 2',
+    's-warrior': 'Beast 2, Demon 1, Glacier 4, Marine 2, Warrior 9, Wizard 2',
+    's-knight-star': 'Glacier 2, Human 3, Knight 6',
+    's-knight-ice': 'Demon 1, Glacier 4, Knight 6',
+    's-heli': 'Beast 4, Druid 2, Dwarf 2, Horn 2, Warlock 2',
+    's-wings-pure': 'Druid 2, Feathered 9',
+    's-divinity': 'Demon 1, Divinity 6, Horn 4, Wizard 2',
+    's-civet': 'Cave 2, Civet 2, Demon 1',
+    's-insect': 'Insectoid 2, Warlock 2',
+    's-shaman': 'Cave 4, Civet 1, Demon 1, Horn 4, Pandaman 1, Shaman 6, Wizard 2',
+    's-primordial': 'Primordial 2',
   };
   assert.deepEqual(Object.keys(want).sort(), COMPS.map((c) => c.id).sort());
   for (const c of COMPS) assert.equal(lit(c.board), want[c.id], c.name);

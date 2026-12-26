@@ -91,6 +91,13 @@
     for (const k of ['match', 'history', 'eye']) delete S[k];
     S.v = 9;
   }
+  // Thêm các đội meta mới, giữ nguyên đội đang có. Đội mẫu cũ đã xóa thì không thêm lại.
+  if (S.v < 10) {
+    const add = ['s-warrior', 's-knight-star', 's-knight-ice', 's-heli', 's-wings-pure', 's-divinity', 's-civet', 's-insect', 's-shaman', 's-primordial'];
+    S.comps.push(...clone(COMPS.filter((x) => add.includes(x.id) && !S.comps.some((c) => c.id === x.id))));
+    refresh(S.db);
+    S.v = 10;
+  }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* trình duyệt chặn lưu */ } };
   const save = () => { store(); if (S.sync && dirty()) syncSoon(); }; // chọn đội, đổi giai đoạn không gọi server
   const db = () => S.db || DATA;
@@ -329,8 +336,9 @@
   // Chọn và soạn đội hình
   $('comp').onclick = function comps() {
     const map = C.byId(db());
-    sheet('Đội hình', `${S.comps.map((c) => `<div class="row ${c.id === S.compId ? 'sel' : ''}"><button class="pick" data-use="${esc(c.id)}"><b>${esc(c.name)}</b> <span class="dim">roll cấp ${c.roll}${c.src ? `, mùa ${esc(c.src)}` : ''}</span><span class="synRow">${C.traits(db(), C.layout(db(), c)).filter((x) => x.tier).slice(0, 6).map((x) => `<i>${synImg(x.group)}${x.show[x.tier - 1]}</i>`).join('')}</span><span class="faces">${Object.keys(c.targets).filter((i) => map[i]).map((i) => `<span class="fc ${isCore(c, i) ? 'core' : ''}">${face(map[i])}${crown(c, i)}${starRow(c, i)}</span>`).join('') || '<span class="dim">Chưa có tướng</span>'}</span></button><span class="rowActs"><button data-edit="${esc(c.id)}">Sửa</button>${S.comps.length > 1 ? `<button data-del="${esc(c.id)}" aria-label="Xóa ${esc(c.name)}">Xóa</button>` : ''}</span></div>`).join('')}
-      <div class="acts"><button class="primary" data-new>Tạo đội hình</button>${COMPS.some((x) => !S.comps.some((c) => c.id === x.id)) ? '<button data-restore>Lấy lại đội hình mẫu đã xóa</button>' : ''}</div><p class="dim">Đội hình mẫu lấy từ bài tổng hợp của người chơi Nhật きんぴら, mùa S40 (11 và 12/2026) và S39 (10/2026). Mùa mới đứng trước.</p>`,
+    const rolls = [...new Set(S.comps.map((c) => c.roll))].sort((x, y) => x - y);
+    sheet('Đội hình', `${rolls.map((r) => `<h3>Roll ở cấp ${r}</h3>${S.comps.filter((c) => c.roll === r).map((c) => `<div class="row ${c.id === S.compId ? 'sel' : ''}"><button class="pick" data-use="${esc(c.id)}"><b>${esc(c.name)}</b> <span class="dim">${c.src ? `mùa ${esc(c.src)}` : ''}</span><span class="synRow">${C.traits(db(), C.layout(db(), c)).filter((x) => x.tier).slice(0, 6).map((x) => `<i>${synImg(x.group)}${x.show[x.tier - 1]}</i>`).join('')}</span><span class="faces">${Object.keys(c.targets).filter((i) => map[i]).map((i) => `<span class="fc ${isCore(c, i) ? 'core' : ''}">${face(map[i])}${crown(c, i)}${starRow(c, i)}</span>`).join('') || '<span class="dim">Chưa có tướng</span>'}</span></button><span class="rowActs"><button data-edit="${esc(c.id)}">Sửa</button>${S.comps.length > 1 ? `<button data-del="${esc(c.id)}" aria-label="Xóa ${esc(c.name)}">Xóa</button>` : ''}</span></div>`).join('')}`).join('')}
+      <div class="acts"><button class="primary" data-new>Tạo đội hình</button>${COMPS.some((x) => !S.comps.some((c) => c.id === x.id)) ? '<button data-restore>Lấy lại đội hình mẫu đã xóa</button>' : ''}</div><p class="dim">Đội hình mẫu lấy từ bài tổng hợp của người chơi Nhật きんぴら, mùa S40 (11 và 12/2026) và S39 (10/2026). Chọn theo thánh vật vòng 10: loại giúp gom quân thì đi đội roll cấp 6, 7, loại cho kinh nghiệm hoặc tiền thì đi đội cấp 9.</p>`,
     (e) => {
       const t = e.target.closest('button');
       if (!t) return;

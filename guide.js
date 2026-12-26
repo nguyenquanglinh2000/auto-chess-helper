@@ -167,6 +167,169 @@
         insect: 'Thêm quân choáng diện rộng như Pirate Captain, Tsunami Stalker để Venom sống lâu hơn.',
       },
     },
+    's-warrior': {
+      when: ['Vòng 10 đã có Swordman 2★', 'Thấy sớm Sacred Lancer, The Exile, Doom Arbiter hoặc Pirate Captain', 'Trận này có Berserker hoặc Mountain Chief trong shop 5$'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Warrior 3 với Beast, Glacier hoặc tướng khỏe như Dark Lord. Bài xấu thì ra 2 Priest và chấp nhận thua' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Warrior 6 với Marine 2, Beast 2 hoặc Glacier 2. Thêm Dark Lord, Taboo Witcher, Cannon Granny nếu có', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Ra Warrior 9, lên 2★', up: 'Có The Exile và ít nhất 6 loại Warrior đã lên sao thì để dành tiền lên cấp 10. Máu thấp thì ở lại cấp 9', roll: 'Roll tìm The Exile trước, rồi 2★ cho các Warrior 4$', play: 'Warrior 9. Có Mountain Chief và Berserker thì bỏ Redaxe Chief và Swordman', gom: true },
+        { at: 'Cấp 10 trở lên', r: [30, 99], head: 'Glacier 4, The Exile 3★', up: 'Cấp 10 là đủ', roll: 'Sau vòng 35 roll tìm The Exile 3★ trước', play: 'Có Berserker thì thêm quân Wizard để đủ Glacier 4. Không có thì ô thứ 10 cho Tsunami Stalker hoặc Argali Knight', late: true },
+      ],
+      place: ['The Exile đứng 2 hàng trước. Lùi về 2 hàng sau là thành Assassin và mất Warrior 9', 'Cho The Exile cầm Glint Ring để nhảy ra sau và nhân bản nhanh', 'Mountain Chief, Pirate Captain đứng giữa để choáng được nhiều quân'],
+      end: 'Warrior 9, Glacier 4, Marine 2. Hay thua vì bị khống chế thì chuyển sang Primordial. Có Empress Light 2★ thì có thể chuyển sang Civet 2.',
+      vs: {
+        divinity: 'Bị khống chế liên tục nên chuẩn bị chuyển sang Primordial, ưu tiên Bloodbath Skull.',
+        mage: 'Địch dùng phép thì Sacred Lancer có khi gánh tốt hơn The Exile. Ưu tiên Abyss Orb.',
+        insect: 'Berserker rất mạnh khi địch đông quân.',
+        beast: 'Berserker rất mạnh khi địch đông quân.',
+        hunter: 'Địch đứng cụm nên Berserker rất có lợi.',
+        warrior: 'Lùi Doom Arbiter một hàng để nó sống lâu hơn. Ưu tiên Demon Gloves.',
+      },
+    },
+    's-knight-star': {
+      when: ['Vòng 10 đã có Hell Knight hoặc Light Blade 2★', 'Thấy sớm Cannon Granny hoặc Dragon Knight', 'Trận này có Argali Knight, Berserker, Tsunami Stalker hoặc Shining Assassin trong shop 5$'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Knight 2 hoặc Knight 4 với tướng khỏe nhất. Bài xấu thì ra 2 Priest và chấp nhận thua' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Đội này mạnh từ cấp 8 nên được phép roll ở cấp 8 khi cần', play: 'Knight 6 với Ancestor 2 hoặc Glacier 2. Thêm Taboo Witcher, Space Walker, Pirate Captain, Doom Arbiter nếu có', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Ra Knight 6, tìm 2★', up: 'Các tướng 4$ chính đủ 2★ thì lên cấp 10', roll: 'Roll tìm 2★ cho tướng 4$', play: 'Knight 6 với quân khỏe. Có Berserker thì ra Glacier 4', gom: true },
+        { at: 'Cuối trận', r: [30, 99], head: 'Tìm 3★ hoặc lên cấp 10', up: 'Định chuyển sang Primordial thì ở lại cấp 9 tìm 3★', roll: 'Sau vòng 35 roll tìm 3★ cho The Exile, Taboo Witcher, Cannon Granny', play: 'Knight 6 với các quân khống chế 5$', late: true },
+      ],
+      place: ['Cannon Granny và The Exile đứng góc sau, các Knight đứng kín hàng đầu', 'Tsunami Stalker và Pirate Captain đứng gần giữa để choáng nhiều quân'],
+      end: 'Knight 6 với quân 4$, 5$ khỏe nhất đang có. Hay thua vì bị khống chế thì bỏ Knight, thêm quân Primordial.',
+      vs: {
+        wings: 'Nên ghép Ancestor 4 với Knight 6, Argali Knight rất có giá trị.',
+        warrior: 'Nên ghép Ancestor 4 với Knight 6, Argali Knight rất có giá trị.',
+        insect: 'Nên ghép Ancestor 4 với Knight 6, Argali Knight rất có giá trị.',
+        divinity: 'Bị khống chế liên tục nên chuẩn bị chuyển sang Primordial.',
+      },
+    },
+    's-knight-ice': {
+      when: ['Vòng 3 có Dwarf\'s Oath', 'Light Blade về nhiều', 'Trận này có Berserker trong shop 5$'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Tới vòng 11 phải đủ kinh nghiệm lên cấp 6', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Hunter 3 hoặc Knight 4 với tướng khỏe nhất đang có. Bài xấu thì ra 2 Priest và chấp nhận thua' },
+        { at: 'Cấp 6', r: [11, 19], head: 'Roll ở cấp 6 tìm Light Blade 3★', up: 'Ở lại cấp 6 cho tới khi Light Blade 3★, muộn nhất vòng 20', roll: 'Có khoảng 50$ thì cấm rồi roll. Chỉ roll phần tiền trên 40$', play: 'Knight 4, Glacier 2, Dwarf 2', ban: true, gom: true },
+        { at: 'Cấp 7', r: [20, 24], head: 'Ra Knight 6, dồn tiền lên cấp', up: 'Giữ trên 40$, phần dư mua kinh nghiệm', roll: 'Chỉ roll nếu Light Blade chưa 3★', play: 'Knight 6, Dwarf 2. Thiếu Knight thì thêm Mist Phantom King hoặc Taboo Witcher', gom: true },
+        { at: 'Cấp 8–9', r: [25, 34], head: 'Thêm Glacier, lên cấp 10', up: 'Tiếp tục mua kinh nghiệm, vẫn giữ trên 40$', roll: 'Hạn chế roll. Thấy The Exile, Berserker thì mua', play: 'Knight 6, Glacier 2, Dwarf 2 rồi thêm The Exile' },
+        { at: 'Cấp 10', r: [35, 99], head: 'Ra Glacier 4, tìm 3★', up: 'Chọn Limit Break ở vòng 35 thì lên cấp 12 để ra Glacier 6', roll: 'Roll tìm The Exile, Cannon Granny 3★', play: 'Knight 6, Glacier 4, Dwarf 2', late: true },
+      ],
+      place: ['Light Blade và Dwarf Sniper đứng góc chéo với chủ lực của địch, càng xa càng đau nhờ Dwarf 2', 'The Exile đứng 2 hàng sau, Berserker và Hell Knight chặn phía trước'],
+      end: 'Knight 6, Glacier 4, Dwarf 2. Không có Berserker thì thay phần Glacier bằng Pirate Captain, Mountain Chief, Tsunami Stalker hoặc Storm Shaman.',
+      vs: {
+        insect: 'Light Blade đánh diện rộng, Berserker mạnh khi địch đông quân nên đội này có lợi.',
+        shaman: 'Light Blade đánh diện rộng nên đội này có lợi.',
+      },
+    },
+    's-heli': {
+      when: ['Trận này có Helicopter trong shop 5$', 'Vòng 3 có Dwarf\'s Oath', 'Ít người chơi Hunter 9'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Hunter 3 với Cave hoặc Beast. Bài xấu thì ra 2 Priest và chấp nhận thua' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Hunter 6 với Cave hoặc Beast. Tới cấp 8 thì ra Hunter 6, Beast 4', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Tìm Helicopter và Mark of Kira', up: 'Helicopter 2★ rồi mới lên cấp 10', roll: 'Roll tìm Helicopter. Đồ thừa đúc lại ra UR tới khi có Mark of Kira', play: 'Hunter 6, Beast 4. Có Helicopter thì chuyển sang Beast 6, Dwarf 2', gom: true },
+        { at: 'Cuối trận', r: [30, 99], head: 'Kira Helicopter hoàn chỉnh', up: 'Lên cấp 10 để đủ Horn 2 và Warlock 2', roll: 'Roll tìm Khan, Razorclaw 3★ để làm mồi cho Kira. Có Mark of Kira rồi thì đúc lại ra SSR tìm Eternity', play: 'Beast 4, Horn 2, Warlock 2, Dwarf 2 và Kira', late: true },
+      ],
+      place: ['Khan, Razorclaw, Space Walker đứng sát Helicopter để làm mồi cho Kira', 'Mountain Chief để choáng địch, đừng cho Kira ăn', 'Horn 2 che trước mặt Helicopter'],
+      end: 'Beast 4, Horn 2, Warlock 2, Dwarf 2, Kira. Gặp đội Helicopter khác thì đổi sang Beast 6.',
+      vs: {
+        hunter: 'Bạn bất lợi. Cho Helicopter cầm Glint Ring và hướng nó nhảy về phía Dwarf Sniper của địch.',
+        kira: 'Cùng chơi Helicopter thì ra Beast 6 dễ thắng hơn.',
+        civet: 'Civet rất sợ Helicopter, cứ giữ bài.',
+        insect: 'Insectoid yếu trước Helicopter, cứ giữ bài.',
+      },
+    },
+    's-wings-pure': {
+      when: ['Vòng 10 đã có Warpwood Sage 2★', 'Thấy sớm Qin Xuan hoặc Taboo Witcher', 'Trận này có Shining Assassin, Water Spirit hoặc The Scryer trong shop 5$'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Wings 3 hoặc Goblin với tướng khỏe nhất đang có' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Wizard 4, Wings 9 ở cấp 7 như đội Wizard 4 Wings 9', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 34], head: 'Ra Wings 9, đủ 2★ cả bàn', up: 'Ở lại cấp 9 tới hết trận, không để dành tiền mua kinh nghiệm', roll: 'Roll hết phần tiền trên 40$ cho tới khi cả bàn 2★', play: 'Wings 9 không cần Wizard. Có Shining Assassin, Water Spirit thì thay Wind Ranger, Shining Archer', gom: true },
+        { at: 'Cuối trận', r: [35, 99], head: 'Tìm 3★, kết thúc sớm', up: 'Vẫn ở cấp 9', roll: 'Roll tìm 3★ cho Taboo Witcher, Shining Assassin, Water Spirit', play: 'Wings 9 với các quân 5$', late: true },
+      ],
+      place: ['Tuyến trước là Warpwood Sage, Qin Xuan, Taboo Witcher', 'Shadowcrawler và Shining Assassin đứng hàng cuối để nhảy ra sau lưng địch'],
+      end: 'Wings 9 với Shining Assassin, Water Spirit. Bị khống chế nhiều thì chuyển sang Primordial, nhưng tốt nhất là thắng trước lúc đó.',
+      vs: {
+        divinity: 'Bị khống chế liên tục nên chuẩn bị chuyển sang Primordial.',
+      },
+    },
+    's-divinity': {
+      when: ['Trận này có God of Thunder, Primeval Whisper, Storm Shaman, Tsunami Stalker hoặc Mountain Chief trong shop 5$', 'Đang chơi Warrior hoặc Knight mà gặp sớm các quân trên'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Divinity với Priest, hoặc Warrior với tướng khỏe nhất đang có' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Divinity với Priest, Divinity với Warrior, hoặc Knight 6', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Gom quân 5$ rồi mới chuyển', up: 'Quân 5$ chính đủ 2★ thì lên cấp 10', roll: 'Roll tìm Storm Shaman, Tsunami Stalker, God of Thunder. Đã có đồ hồi năng lượng thì đúc ra UR, chưa có thì đúc ra SSR', play: 'Chưa đủ quân thì cầm cự bằng Pirate Captain hoặc Divinity 4, Priest 4', gom: true },
+        { at: 'Cuối trận', r: [30, 99], head: 'Horn 4, Divinity 6', up: 'Cấp 10 mới đủ đội', roll: 'Sau vòng 35 roll tìm quân 5$ 3★', play: 'Horn 4, Divinity 6 nhờ Wizard 2', late: true },
+      ],
+      place: ['Khan và God of War đứng góc trước, Storm Shaman và Sunchaser Servant nấp phía sau', 'Tsunami Stalker đứng giữa hàng đầu để choáng được nhiều quân'],
+      end: 'Horn 4, Divinity 6, Wizard 2. Ít nhất phải có Eternity và Ancient Dragon Horn rồi hãy chuyển sang.',
+      vs: {
+        primordial: 'Primordial miễn khống chế, cần Purifying Orb để xóa tộc hệ của địch.',
+        insect: 'Insectoid yếu trước Divinity 6, cứ giữ bài.',
+      },
+    },
+    's-civet': {
+      when: ['Trận này có Empress Light trong shop 5$', 'Trận này không có Helicopter', 'Đang chơi Warrior hoặc Knight mà gặp sớm Empress Light'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Warrior hoặc Knight với tướng khỏe nhất đang có' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần giữ chuỗi thắng hoặc giữ máu', play: 'Warrior 6 hoặc Knight 6. Đây chỉ là bài tạm' },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Tìm Empress Light và Sunchaser Drum', up: 'Chưa cần vội lên cấp 10', roll: 'Roll tìm Empress Light. Vòng 25 vẫn chưa có thì chơi luôn Warrior 9 hoặc Knight 6', play: 'Giữ Warrior 9 hoặc Knight 6. Empress Light 2★ và có Sunchaser Drum rồi mới chuyển sang Civet 2', ban: true, gom: true },
+        { at: 'Cuối trận', r: [30, 99], head: 'Civet 2, nhân đôi quân khỏe', up: 'Lên cấp 10 để đủ hai cặp quân giống nhau', roll: 'Roll tìm đủ hai bản 2★ của Pirate Captain, Doom Arbiter, rồi tìm 3★', play: 'Ra hai con giống nhau để Civet tạo thêm bản sao', late: true },
+      ],
+      place: ['Đứng cụm quanh Empress Light cầm Sunchaser Drum để cả đội có năng lượng ngay đầu trận', 'Chừa ô trống quanh Cave Prodigy, nếu không nó không hồi sinh được quân', 'Gem Artisan chỉ để đủ Civet 2, không cần lên sao'],
+      end: 'Civet 2 với hai Pirate Captain, hai Doom Arbiter, hai Tsunami Stalker và Cave Prodigy 3★.',
+      vs: {
+        kira: 'Bạn rất sợ Helicopter. Thấy địch có nó thì nên đi đội khác.',
+        divinity: 'Cho Empress Light cầm Purifying Orb.',
+        primordial: 'Cho Empress Light cầm Purifying Orb.',
+        assassin: 'Đưa Mountain Chief ra sau để đón quân nhảy vào.',
+        insect: 'Berserker hoặc Space Walker rất có giá trị khi địch đông quân.',
+        beast: 'Berserker hoặc Space Walker rất có giá trị khi địch đông quân.',
+      },
+    },
+    's-insect': {
+      when: ['Vòng 3 hoặc 15 có Mother Egg', 'Trận này có The Scryer trong shop 5$', 'Không ai chơi Divinity 6 hay Kira Helicopter'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Warrior, Hunter hoặc Knight với tướng khỏe nhất. Có Mother Egg thì lấy ngay' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Warrior 6, Hunter 6 hoặc Knight 6. Vòng 15 vẫn không có Mother Egg thì chơi tiếp đội đang có', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Ra Insectoid 4, tìm Mark of Kira', up: 'Spider Queen 2★ và có Mark of Kira thì lên cấp 10', roll: 'Roll tìm Spider Queen, The Scryer. Đúc lại ra UR liên tục tới khi có Mark of Kira', play: 'Insectoid 4 nhờ Mother Egg. Chưa có quân 5$ thì Pirate Captain hoặc Cave Prodigy cầm Mother Egg', gom: true },
+        { at: 'Cuối trận', r: [30, 99], head: 'Đầu trận sinh ra quân 5$ 3★', up: 'Cấp 10 là đủ', roll: 'Dư tiền thì roll tìm Cave Prodigy 3★', play: 'Thêm nhiều bản 1★ của Spider Queen và The Scryer quanh con chính', late: true },
+      ],
+      place: ['Spider Queen 2★ cầm Mark of Kira, các con Spider Queen 1★ đứng sát bên để nó hút', 'The Scryer 2★ cầm Mother Egg, quân sinh ra sẽ là The Scryer 3★', 'Chừa ô trống quanh Cave Prodigy'],
+      end: 'Insectoid 4 với Kira. Chưa có Mark of Kira thì đeo Hat of Clarity cho quân làm mồi. Chỉ cần một Mother Egg.',
+      vs: {
+        divinity: 'Bạn bất lợi. Cố kết thúc trận trước khi địch đủ Divinity 6.',
+        kira: 'Bạn bất lợi trước Helicopter. Cố kết thúc trận trước khi địch đủ bài.',
+      },
+    },
+    's-shaman': {
+      when: ['Trước vòng 10 Pandaman mời được Jade General', 'Trận này có Storm Shaman, Empress Light hoặc Duke Janus có hệ Shaman trong shop 5$'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Tướng khỏe nhất đang có, giữ Brewmaster để mời Pandaman. Bài xấu thì ra 2 Priest và chấp nhận thua' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Shaman 3 với Pandaman. Gom Glint Ring, cần ít nhất 3 cái', ban: true },
+        { at: 'Vòng 21, cấp 9', r: [21, 29], head: 'Gom đủ Shaman', up: 'Đủ quân Shaman 5$ thì lên cấp 10', roll: 'Roll tìm Storm Shaman, Empress Light', play: 'Horn 2, Shaman 3 hoặc Wizard 4, Shaman 6 trong lúc chờ đủ quân', gom: true },
+        { at: 'Cuối trận', r: [30, 99], head: 'Horn 4, Shaman 6', up: 'Cấp càng cao thì Shaman biến thành quân càng mạnh', roll: 'Roll tìm Cave Prodigy, Khan 3★', play: 'Horn 4, Shaman 6, Cave 4', late: true },
+      ],
+      place: ['Mỗi Shaman phải có một món kích hoạt được như Glint Ring thì mới biến hình đầu trận', 'Shaman đứng cách nhau ra, đứng kẹt góc thì biến hình xong không đi được', 'Empress Light cầm Sunchaser Drum thì đứng giữa các Shaman'],
+      end: 'Horn 4, Shaman 6, Cave 4. Hay hết giờ biến hình thì đúc ra UR tìm Immortal, có nó thì biến hình không giới hạn thời gian.',
+      vs: {
+        divinity: 'Bị khống chế lúc biến hình là mất lượt. Ưu tiên Eternity.',
+        shaman: 'Ai dùng kỹ năng trước thì lợi: Storm Shaman cầm Ancient Dragon Horn, thêm Duke Janus.',
+        dragon: 'Storm Shaman cầm Ancient Dragon Horn để dùng kỹ năng trước.',
+        venom: 'Mist Phantom King của địch chặn được Sunchaser Drum, nên dùng Glint Ring thay thế.',
+      },
+    },
+    's-primordial': {
+      when: ['Đang chơi Warrior 9, Knight 6 hoặc Wings 9 mà thua vì bị khống chế', 'The Exile hoặc Taboo Witcher sắp 3★', 'Đã có Bloodbath Skull'],
+      steps: [
+        { at: 'Vòng 1–10', r: [1, 10], head: 'Giữ tiền, dựng bài đầu trận', up: 'Ưu tiên tiền lãi. Vòng 10 phải chọn thánh vật cho kinh nghiệm hoặc tiền, không có thì đổi sang đội roll cấp 6 hoặc 7', roll: 'Chưa roll. Giữ đủ 10$ ở vòng 3 để có lãi', play: 'Warrior, Knight hoặc Wings với tướng khỏe nhất đang có' },
+        { at: 'Vòng 11–20', r: [11, 20], head: 'Dồn vàng lên cấp 9', up: 'Mục tiêu là đúng vòng 21 có cấp 9', roll: 'Không cần roll nhiều, chỉ roll khi cần thắng để giữ chuỗi hoặc giữ máu', play: 'Warrior 6, Knight 6 hoặc Wizard 4 Wings 9' },
+        { at: 'Vòng 21, cấp 9', r: [21, 34], head: 'Đánh bằng bài cũ, gom quân lẻ khỏe', up: 'Ở lại cấp 9 để tìm 3★ quân 4$', roll: 'Roll tìm The Exile, Taboo Witcher. Giữ sẵn Ancient Dominator và Unknown Horror', play: 'Warrior 9, Knight 6 hoặc Wings 9. Chưa bị khống chế quá nhiều thì chưa cần chuyển', ban: true, gom: true },
+        { at: 'Từ vòng 35', r: [35, 99], head: 'Chuyển sang Primordial, tìm 3★', up: 'Vẫn ở cấp 9', roll: 'Roll tìm The Exile, Taboo Witcher 3★', play: 'Primordial 2 với quân lẻ khỏe nhất', late: true },
+      ],
+      place: ['The Exile đứng 2 hàng sau để tính là Assassin', 'Kiểm tra dòng tộc hệ: chỉ được sáng một mình Primordial', 'Để hai loại Demon trên bàn để tắt tộc Demon'],
+      end: 'Primordial 2 với The Exile, Taboo Witcher 3★. Có Bloodbath Skull thì bỏ Unknown Horror, thay bằng Mist Phantom King.',
+      vs: {
+        divinity: 'Miễn khống chế nên đây là lúc nên chuyển sang đội này nhất.',
+      },
+    },
   };
   // Đội tự tạo: nhịp chơi chung của nguồn theo cấp roll.
   const BY_ROLL = {

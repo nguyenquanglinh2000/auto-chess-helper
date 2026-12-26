@@ -154,25 +154,75 @@
       want: { N: ['glint-ring', 'gale-staff', 'magic-rod', 'spirit-amulet'], R: ['undead-pact', 'magic-ring', 'mana-crystal'], SR: ['sacrifice-wand', 'prism', 'fire-will'], SSR: ['eternity', 'judge-scepter', 'refresh-orb', 'crimson-ripper', 'morning-star'], UR: ['aziz-gaze', 'penguin-scythe', 'mirror-shield', 'immortal', 'legend-armor'] },
       recast: 'SR',
     },
+    's-warrior': {
+      on: { 'the-exile': ['glint-ring', 'eternity', 'shining-crown', 'thor-hammer', 'mirror-shield'], 'sacred-lancer': ['wooden-club', 'thunder-hammer'], berserker: ['purify-orb', 'aziz-gaze'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'glint-ring', 'spirit-amulet'], R: ['thunder-hammer', 'turbo', 'bone-chain'], SR: ['purify-orb', 'abyss-orb', 'fire-will'], SSR: ['eternity', 'shining-crown', 'morning-star', 'ruyi', 'crimson-ripper', 'arcane-chain'], UR: ['thor-hammer', 'legend-armor', 'mirror-shield', 'bloody-skull', 'aziz-gaze', 'demon-glove', 'immortal'] },
+      recast: 'UR',
+    },
+    's-knight-star': {
+      on: { 'the-exile': ['eternity', 'shining-crown', 'thor-hammer', 'mirror-shield'], 'cannon-granny': ['wooden-club', 'purify-orb', 'demon-glove'], 'taboo-witcher': ['fire-will', 'aziz-gaze'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'spirit-amulet'], R: ['vampire-mask', 'thunder-hammer', 'turbo', 'bone-chain'], SR: ['purify-orb', 'abyss-orb', 'fire-will', 'light-orb'], SSR: ['eternity', 'shining-crown', 'morning-star', 'ruyi', 'crimson-ripper', 'arcane-chain'], UR: ['thor-hammer', 'legend-armor', 'mirror-shield', 'bloody-skull', 'aziz-gaze', 'demon-glove', 'immortal'] },
+      recast: 'UR',
+    },
+    's-knight-ice': {
+      on: { 'light-blade': ['dwarf-oath', 'thunder-hammer', 'thor-hammer', 'aziz-gaze'], 'the-exile': ['eternity', 'mirror-shield'], 'dwarf-sniper': ['vampire-mask', 'erosion-blade'], 'hell-knight': ['legend-armor'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'reversal-proof', 'reversed-fate', 'spirit-amulet'], R: ['dwarf-oath', 'vampire-mask', 'thunder-hammer', 'turbo', 'bone-chain'], SR: ['purify-orb', 'abyss-orb', 'fire-will', 'twin-fangs'], SSR: ['eternity', 'ruyi', 'crimson-ripper', 'arcane-chain'], UR: ['thor-hammer', 'demon-glove', 'legend-armor', 'mirror-shield', 'aziz-gaze', 'immortal', 'mania'] },
+      recast: 'UR',
+    },
+    's-heli': {
+      on: { helicopter: ['kira-mark', 'eternity', 'purify-orb', 'mirror-shield', 'aziz-gaze', 'demon-glove'], 'dwarf-sniper': ['dwarf-oath'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'glint-ring', 'spirit-amulet'], R: ['dwarf-oath', 'thunder-hammer', 'turbo', 'bone-chain', 'vampire-mask'], SR: ['purify-orb', 'abyss-orb', 'fire-will', 'silver-armor'], SSR: ['eternity', 'ruyi', 'crimson-ripper', 'arcane-chain'], UR: ['kira-mark', 'mirror-shield', 'aziz-gaze', 'demon-glove', 'immortal', 'thor-hammer', 'legend-armor'] },
+      recast: 'UR',
+    },
+    's-wings-pure': {
+      on: { 'qin-xuan': ['glint-ring', 'sigma-hammer', 'fire-will', 'aziz-gaze'], 'taboo-witcher': ['eternity', 'shining-crown', 'thor-hammer'], 'warpwood-sage': ['legend-armor'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'sigma-hammer', 'glint-ring', 'spirit-amulet'], R: ['thunder-hammer', 'turbo', 'bone-chain'], SR: ['purify-orb', 'abyss-orb', 'fire-will'], SSR: ['eternity', 'shining-crown', 'morning-star', 'ruyi', 'crimson-ripper', 'arcane-chain'], UR: ['thor-hammer', 'legend-armor', 'mirror-shield', 'bloody-skull', 'aziz-gaze', 'demon-glove', 'immortal'] },
+      recast: 'UR',
+    },
+    's-divinity': {
+      on: { 'storm-shaman': ['dragon-horn', 'magus-staff', 'aziz-gaze'], 'tsunami-stalker': ['mana-crystal', 'eternity'], 'god-of-thunder': ['judge-scepter', 'penguin-scythe'] },
+      want: { N: ['magic-crystal', 'glint-ring', 'magic-rod', 'gale-staff', 'spirit-amulet'], R: ['mana-crystal', 'magic-ring'], SR: ['sun-drum', 'purify-orb', 'abyss-orb', 'fire-will', 'mercy-pendant', 'prism', 'sacrifice-wand'], SSR: ['eternity', 'dragon-horn', 'refresh-orb', 'judge-scepter', 'crimson-ripper', 'arcane-chain'], UR: ['magus-staff', 'penguin-scythe', 'aziz-gaze'] },
+      recast: 'UR',
+    },
+    's-civet': {
+      on: { 'empress-light': ['sun-drum', 'thor-hammer', 'demon-glove', 'purify-orb'], 'pirate-captain': ['glint-ring', 'eternity'], 'storm-shaman': ['magus-staff'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'glint-ring', 'spirit-amulet'], R: ['thunder-hammer', 'turbo', 'bone-chain'], SR: ['sun-drum', 'purify-orb', 'abyss-orb', 'fire-will', 'prism'], SSR: ['eternity', 'morning-star', 'ruyi', 'crimson-ripper', 'arcane-chain'], UR: ['thor-hammer', 'legend-armor', 'mirror-shield', 'mania', 'magus-staff', 'demon-glove'] },
+      recast: 'SR',
+    },
+    's-insect': {
+      on: { 'spider-queen': ['kira-mark'], 'the-scryer': ['mother-egg', 'eternity', 'aziz-gaze'], venomancer: ['purify-orb'] },
+      want: { N: ['wise-hat', 'wooden-club', 'erosion-blade', 'glint-ring', 'spirit-amulet'], R: ['mother-egg', 'thunder-hammer', 'turbo', 'bone-chain', 'mana-crystal'], SR: ['purify-orb', 'abyss-orb', 'fire-will', 'mercy-pendant'], SSR: ['eternity', 'dragon-horn', 'morning-star', 'crimson-ripper', 'arcane-chain'], UR: ['kira-mark', 'legend-armor', 'mirror-shield', 'aziz-gaze'] },
+      recast: 'UR',
+    },
+    's-shaman': {
+      on: { 'storm-shaman': ['dragon-horn', 'eternity'], 'empress-light': ['sun-drum', 'purify-orb'], 'sun-chaser-shaman': ['glint-ring', 'immortal'], 'lava-shaman': ['glint-ring'], 'jade-army': ['glint-ring', 'wise-hat'] },
+      want: { N: ['glint-ring', 'wise-hat'], R: ['mana-crystal'], SR: ['sun-drum', 'purify-orb', 'mercy-pendant', 'abyss-orb'], SSR: ['eternity', 'crimson-ripper', 'dragon-horn', 'arcane-chain'], UR: ['immortal'] },
+      recast: 'SSR',
+    },
+    's-primordial': {
+      on: { 'the-exile': ['eternity', 'thor-hammer', 'mirror-shield', 'aziz-gaze', 'fire-will'], 'taboo-witcher': ['bloody-skull', 'demon-glove'], 'doom-arbiter': ['legend-armor'] },
+      want: { N: ['wooden-club', 'erosion-blade', 'spirit-amulet'], R: ['thunder-hammer', 'turbo', 'bone-chain'], SR: ['fire-will', 'purify-orb', 'abyss-orb'], SSR: ['eternity', 'shining-crown', 'ruyi', 'morning-star'], UR: ['bloody-skull', 'thor-hammer', 'aziz-gaze', 'legend-armor', 'mirror-shield', 'demon-glove', 'immortal'] },
+      recast: 'UR',
+    },
   };
 
   // Đội địch hay gặp. add: quân nên thêm [id, lý do]. items: đồ nên ưu tiên. place: cách xếp. good/bad: đội mẫu lợi hoặc thiệt khi gặp.
   // syn: tộc hệ nhận ra đội này.
   const FOES = [
-    { id: 'hunter', name: 'Hunter', syn: 'Hunter', risk: 'Bắn chết từng con một, đẩy lùi và giảm giáp', add: [['phantom-queen', 'Gây rối cả đội hình đứng cụm'], ['omen-of-disaster', 'Quân triệu hồi đỡ đạn'], ['sun-chaser-shaman', 'Đi cùng Khan để đủ Horn 2, totem cản sát thương vật lý']], items: ['purify-orb', 'glint-ring', 'chalice', 'arcane-chain'], place: 'Cho chủ lực cầm Glint Ring và Chalice để nhảy ra sau. Hunter đứng cụm nên kỹ năng diện rộng rất có lợi.', good: ['s-dragon-god', 's-dragon-soul'], bad: ['s-wings'] },
+    { id: 'hunter', name: 'Hunter', syn: 'Hunter', risk: 'Bắn chết từng con một, đẩy lùi và giảm giáp', add: [['phantom-queen', 'Gây rối cả đội hình đứng cụm'], ['omen-of-disaster', 'Quân triệu hồi đỡ đạn'], ['sun-chaser-shaman', 'Đi cùng Khan để đủ Horn 2, totem cản sát thương vật lý']], items: ['purify-orb', 'glint-ring', 'chalice', 'arcane-chain'], place: 'Cho chủ lực cầm Glint Ring và Chalice để nhảy ra sau. Hunter đứng cụm nên kỹ năng diện rộng rất có lợi.', good: ['s-dragon-god', 's-dragon-soul'], bad: ['s-wings', 's-heli', 's-wings-pure'] },
     { id: 'wings', name: 'Wings', syn: 'Feathered', risk: 'Né đòn nhiều, hồi máu cả cụm', add: [['devastator', 'Sát thương vật lý diện rộng'], ['dark-spirit', 'Sát thương chuẩn không né được'], ['pirate-captain', 'Choáng diện rộng']], items: ['ruyi', 'purify-orb', 'aziz-gaze', 'demon-glove'], place: 'Địch thường chuyển sang Primordial ở cuối trận, giữ sẵn Purifying Orb.', good: ['s-hunter'], bad: [] },
     { id: 'knight', name: 'Knight', syn: 'Knight', risk: 'Lì đòn, giáp cao', add: [['cannon-granny', 'Giảm giáp mục tiêu'], ['dark-spirit', 'Sát thương chuẩn diện rộng'], ['mist-phantom-king', 'Làm rối Light Blade ở tuyến sau']], items: ['demon-glove', 'crystal-axe', 'purify-orb', 'crimson-ripper'], place: 'Light Blade sợ bị áp sát: cho Assassin hoặc quân cầm Glint Ring nhảy vào góc của nó.', good: ['s-assassin'], bad: [] },
     { id: 'warrior', name: 'Warrior', syn: 'Warrior', risk: 'Giáp rất cao, đánh lâu', add: [['cannon-granny', 'Giảm giáp mục tiêu'], ['dark-spirit', 'Sát thương chuẩn diện rộng']], items: ['demon-glove', 'purify-orb', 'crystal-axe', 'bloody-skull'], place: 'Giữ khoảng cách với hàng đầu của địch để có thời gian đánh tan giáp.', good: [], bad: [] },
     { id: 'dragon', name: 'Dragon', syn: 'Dragon', risk: 'Tung kỹ năng diện rộng ngay đầu trận', add: [['mist-phantom-king', 'Câm lặng lúc vào trận'], ['grimtouch', 'Làm chậm năng lượng trước khi địch kịp dùng kỹ năng'], ['siren', 'Đi cùng Tsunami Stalker để đủ Marine 2, thêm kháng phép'], ['storm-shaman', 'Câm lặng diện rộng']], items: ['eternity', 'abyss-orb', 'immortal', 'glint-ring'], place: 'Xếp thưa, đừng đứng cụm. Quân chính phải có Eternity.', good: [], bad: [] },
-    { id: 'divinity', name: 'Divinity', syn: 'Divinity', risk: 'Hồi chiêu nhanh, khống chế liên tục', add: [['mist-phantom-king', 'Câm lặng lúc vào trận'], ['siren', 'Đi cùng Tsunami Stalker để đủ Marine 2'], ['taboo-witcher', 'Đốt năng lượng của địch']], items: ['eternity', 'abyss-orb', 'magic-cloak', 'silver-armor'], place: 'Xếp thưa. Bị khống chế quá nhiều thì chuyển sang Primordial.', good: [], bad: ['s-assassin'] },
+    { id: 'divinity', name: 'Divinity', syn: 'Divinity', risk: 'Hồi chiêu nhanh, khống chế liên tục', add: [['mist-phantom-king', 'Câm lặng lúc vào trận'], ['siren', 'Đi cùng Tsunami Stalker để đủ Marine 2'], ['taboo-witcher', 'Đốt năng lượng của địch']], items: ['eternity', 'abyss-orb', 'magic-cloak', 'silver-armor'], place: 'Xếp thưa. Bị khống chế quá nhiều thì chuyển sang Primordial.', good: ['s-primordial'], bad: ['s-assassin', 's-insect'] },
     { id: 'mage', name: 'Mage', syn: 'Mage', risk: 'Phép mạnh, đóng băng liên tục', add: [['tsunami-stalker', 'Đi cùng Siren để đủ Marine 2'], ['siren', 'Đủ Marine 2, hóa đá diện rộng'], ['storm-shaman', 'Mage sợ bị câm lặng'], ['mist-phantom-king', 'Câm lặng lúc vào trận']], items: ['abyss-orb', 'eternity', 'magic-cloak', 'immortal'], place: 'Xếp thưa để ít quân dính một kỹ năng.', good: [], bad: [] },
     { id: 'venom', name: 'Watcher Venom', syn: 'Watcher', risk: 'Venom khóa quân có công cao nhất, Eternity không chặn được', add: [['mist-phantom-king', 'Làm chậm kỹ năng đầu trận'], ['tsunami-stalker', 'Đi cùng Siren để đủ Marine 2'], ['storm-shaman', 'Câm lặng diện rộng']], items: ['silver-armor', 'abyss-orb', 'glint-ring', 'chalice', 'magic-mirror'], place: 'Để một quân phụ có công cao hơn chủ lực làm mồi cho Venom.', good: [], bad: ['s-knight'] },
     { id: 'assassin', name: 'Assassin', syn: 'Assassin', risk: 'Nhảy ra sau, chí mạng ngay đòn đầu', add: [['sun-chaser-shaman', 'Đi cùng Khan để đủ Horn 2, totem cản sát thương vật lý'], ['omen-of-disaster', 'Quân triệu hồi đỡ đòn'], ['unknown-horror', 'Đặt ở góc sau để gây rối quân nhảy vào']], items: ['counter-charm', 'legend-armor', 'immortal', 'magic-mirror'], place: 'Dồn đội về một góc, đưa vài quân cận chiến ra sau và không chừa khe trống.', good: [], bad: ['s-knight'] },
-    { id: 'shaman', name: 'Shaman', syn: 'Shaman', risk: 'Biến quân thành chim cánh cụt, gây nhiều sát thương lên người chơi', add: [['duke-janus', 'Trừ máu theo phần trăm lên quân biến hình'], ['siren', 'Hóa đá, trừ máu quân triệu hồi'], ['storm-shaman', 'Câm lặng diện rộng'], ['dark-spirit', 'Sát thương chuẩn diện rộng']], items: ['fire-will', 'immortal', 'bloody-skull', 'eternity'], place: 'Đưa quân cận chiến ra sau để đón Shaman cầm Glint Ring. Vòng 25 nên chọn Cocoon.', good: ['s-knight'], bad: [] },
-    { id: 'insect', name: 'Insectoid', syn: 'Insectoid', risk: 'Quân đông, thua là mất nhiều máu', add: [['pirate-captain', 'Choáng và gây sát thương diện rộng'], ['siren', 'Trừ máu quân triệu hồi'], ['tsunami-stalker', 'Choáng diện rộng ở giữa bàn'], ['redfox-swordsman', 'Chém diện rộng'], ['devastator', 'Sát thương diện rộng']], items: ['twin-fangs', 'thor-hammer', 'greed-gauntlet', 'bloody-skull'], place: 'Đặt quân choáng diện rộng ở giữa bàn. Vòng 25 nên chọn Cocoon.', good: ['s-knight'], bad: ['s-hunter', 's-mage'] },
+    { id: 'shaman', name: 'Shaman', syn: 'Shaman', risk: 'Biến quân thành chim cánh cụt, gây nhiều sát thương lên người chơi', add: [['duke-janus', 'Trừ máu theo phần trăm lên quân biến hình'], ['siren', 'Hóa đá, trừ máu quân triệu hồi'], ['storm-shaman', 'Câm lặng diện rộng'], ['dark-spirit', 'Sát thương chuẩn diện rộng']], items: ['fire-will', 'immortal', 'bloody-skull', 'eternity'], place: 'Đưa quân cận chiến ra sau để đón Shaman cầm Glint Ring. Vòng 25 nên chọn Cocoon.', good: ['s-knight', 's-knight-ice'], bad: [] },
+    { id: 'insect', name: 'Insectoid', syn: 'Insectoid', risk: 'Quân đông, thua là mất nhiều máu', add: [['pirate-captain', 'Choáng và gây sát thương diện rộng'], ['siren', 'Trừ máu quân triệu hồi'], ['tsunami-stalker', 'Choáng diện rộng ở giữa bàn'], ['redfox-swordsman', 'Chém diện rộng'], ['devastator', 'Sát thương diện rộng']], items: ['twin-fangs', 'thor-hammer', 'greed-gauntlet', 'bloody-skull'], place: 'Đặt quân choáng diện rộng ở giữa bàn. Vòng 25 nên chọn Cocoon.', good: ['s-knight', 's-knight-ice', 's-heli', 's-divinity'], bad: ['s-hunter', 's-mage'] },
     { id: 'beast', name: 'Beast', syn: 'Beast', risk: 'Triệu hồi đông, hay dùng Book of the Dead', add: [['redfox-swordsman', 'Chém diện rộng'], ['siren', 'Trừ máu quân triệu hồi'], ['pirate-captain', 'Choáng diện rộng']], items: ['twin-fangs', 'thor-hammer', 'greed-gauntlet'], place: 'Giữ chủ lực xa hàng trước để không bị quân triệu hồi vây.', good: [], bad: ['s-hunter'] },
-    { id: 'civet', name: 'Civet', syn: 'Civet', risk: 'Nhân đôi tướng 4$, 5$, tung kỹ năng ngay', add: [['helicopter', 'Đội này rất sợ Helicopter'], ['mist-phantom-king', 'Câm lặng lúc vào trận'], ['dark-spirit', 'Sát thương chuẩn diện rộng'], ['berserker', 'Mạnh khi địch đông quân']], items: ['twin-fangs', 'thor-hammer', 'eternity'], place: 'Xếp thưa, đặt Mist Phantom King đối diện quân chính của địch.', good: ['s-knight'], bad: ['s-hunter'] },
-    { id: 'kira', name: 'Kira, một chủ lực', syn: 'Kira', risk: 'Dồn hết đồ cho một con, hay gặp là Helicopter', add: [['venom', 'Khóa quân có công cao nhất'], ['cannon-granny', 'Giảm giáp, mạnh khi đánh một mục tiêu'], ['doom-arbiter', 'Khóa kỹ năng và chặn hồi máu']], items: ['mercy-pendant', 'aziz-gaze', 'crimson-ripper', 'penguin-scythe'], place: 'Đặt quân khống chế đối diện chủ lực của địch.', good: ['s-hunter', 's-venom'], bad: ['s-knight'] },
+    { id: 'civet', name: 'Civet', syn: 'Civet', risk: 'Nhân đôi tướng 4$, 5$, tung kỹ năng ngay', add: [['helicopter', 'Đội này rất sợ Helicopter'], ['mist-phantom-king', 'Câm lặng lúc vào trận'], ['dark-spirit', 'Sát thương chuẩn diện rộng'], ['berserker', 'Mạnh khi địch đông quân']], items: ['twin-fangs', 'thor-hammer', 'eternity'], place: 'Xếp thưa, đặt Mist Phantom King đối diện quân chính của địch.', good: ['s-knight', 's-heli'], bad: ['s-hunter'] },
+    { id: 'kira', name: 'Kira, một chủ lực', syn: 'Kira', risk: 'Dồn hết đồ cho một con, hay gặp là Helicopter', add: [['venom', 'Khóa quân có công cao nhất'], ['cannon-granny', 'Giảm giáp, mạnh khi đánh một mục tiêu'], ['doom-arbiter', 'Khóa kỹ năng và chặn hồi máu']], items: ['mercy-pendant', 'aziz-gaze', 'crimson-ripper', 'penguin-scythe'], place: 'Đặt quân khống chế đối diện chủ lực của địch.', good: ['s-hunter', 's-venom'], bad: ['s-knight', 's-civet', 's-insect'] },
     { id: 'primordial', name: 'Primordial', syn: 'Primordial', risk: 'Miễn khống chế cả đội', add: [['mountain-chief', 'Vẫn tóm được quân miễn khống chế']], items: ['purify-orb', 'aziz-gaze', 'immortal', 'demon-glove'], place: 'Mercy Pendant, Crimson Ripper và quân khống chế gần như vô dụng, chuyển sang quân gây sát thương.', good: ['s-hunter'], bad: [] },
     { id: 'undead', name: 'Undead', syn: 'Undead', risk: 'Giảm giáp cả đội mình', add: [['argali-knight', 'Tăng giáp và hồi máu cho cả đội']], items: ['warlord-blade', 'legend-armor'], place: 'Warlord Blade gây thêm 50% sát thương lên Undead và Demon.', good: [], bad: [] },
     { id: 'priest', name: 'Priest', syn: 'Priest', risk: 'Điều khiển tinh thần quân của mình', add: [], items: ['spirit-amulet', 'magic-cloak'], place: 'Đeo Spirit Amulet cho chủ lực để không bị điều khiển.', good: [], bad: [] },
@@ -180,8 +230,9 @@
 
   // Món đồ gợi ra đội hình, thường thấy từ vòng 3.
   const HOOKS = [
-    { item: 'dwarf-oath', comps: ['s-hunter', 's-knight'] },
+    { item: 'dwarf-oath', comps: ['s-hunter', 's-knight', 's-knight-ice', 's-heli'] },
     { item: 'undead-pact', comps: ['s-dragon-god', 's-dragon-soul', 's-venom'] },
+    { item: 'mother-egg', comps: ['s-insect'] },
     { item: 'vampire-mask', comps: ['s-assassin'] },
   ];
 

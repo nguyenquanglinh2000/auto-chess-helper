@@ -136,7 +136,7 @@
       return {
         ...x,
         ban: x.ban ? (comp.noBan || !comp.srcBan ? { group: null } : { group: comp.srcBan }) : null,
-        gom: x.gom ? targets.map((id) => ({ id, star: comp.targets[id] })) : x.late ? late.map((id) => ({ id, star: 3 })) : [],
+        gom: x.gom ? [...targets.map((id) => ({ id, star: comp.targets[id] })), ...(comp.roll >= 9 ? late.map((id) => ({ id, star: 2 })) : [])] : x.late ? late.map((id) => ({ id, star: 3 })) : [],
         items: [...new Set(DROPS.filter(([r]) => inside(r)).map((d) => d[1]))].map((rar) => ({ rar, recast: rar === recastOf(comp) && inside(21), list: want[rar].slice(0, 4) })).filter((y) => y.list.length),
         talents: [5, 15, 25, 35].filter(inside).map((r) => ({ r, side: r === 5 ? null : tips[r].side, why: tips[r].why })),
       };
