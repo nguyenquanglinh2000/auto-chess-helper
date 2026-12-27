@@ -159,6 +159,18 @@
     }
     return { ids: core, text: out.join(' ') };
   }
+  // Cách dùng một chủ lực trong đội này: chỗ đang đứng, đồ kèm lý do, quân đi cùng, lưu ý theo đội địch đã chọn
+  function heroOf(db, comp, board, id, foes = []) {
+    const map = C.byId(db), own = G.HERO[id], h = own || G.HERO_KIND[kindOf(map[id])], on = new Set(board.map((x) => x.id));
+    const pool = new Set([...on, ...Object.keys(comp.targets), ...(comp.bridge || []), ...(comp.late || [])]); // chỉ nhắc quân đội này có dùng
+    const gear = itemsOf(db, comp, board, foes)[id] || [], why = Object.fromEntries(h.items || []);
+    return {
+      own: !!own, pos: h.pos || '', tips: h.tips, fear: h.fear, rows: [...new Set(board.filter((x) => x.id === id).map((x) => x.r))].sort(),
+      items: gear.map((x) => ({ id: x, why: why[x] || byItem[x].what })), more: (h.items || []).filter(([x]) => !gear.includes(x)).map(([x, y]) => ({ id: x, why: y })),
+      mates: (h.mates || []).filter((x) => map[x] && pool.has(x)).map((x) => ({ id: x, on: on.has(x) })),
+      vs: foes.filter((f) => h.vs?.[f] && byFoe[f]).map((f) => ({ name: byFoe[f].name, text: h.vs[f] })),
+    };
+  }
   // Lệnh cấm giúp ra chủ lực nhiều hơn bao nhiêu. keep: nhóm không được cấm vì có chủ lực
   function banInfo(db, comp, board) {
     const map = C.byId(db), core = coreOf(db, comp, board), m = { ...empty(comp.roll), legends: core.filter((id) => map[id].cost === 5) };
@@ -298,6 +310,6 @@
     }).sort((a, b) => b.score - a.score);
   }
 
-  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, coreOf, banInfo, roster, signList, suggest, bySlot };
+  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, coreOf, heroOf, banInfo, roster, signList, suggest, bySlot };
   if (node) module.exports = API; else root.Plan = API;
 })(this);

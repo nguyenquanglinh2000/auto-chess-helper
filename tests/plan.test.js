@@ -156,6 +156,25 @@ test('chủ lực: giai đoạn nào cũng nhắc, đồ của chủ lực đứ
     assert.deepEqual(all.sort(), [...new Set([...on.map((x) => x.id), ...Object.keys(c.targets), ...c.bridge])].sort(), c.id);
   }
 });
+test('cách dùng chủ lực: mọi chủ lực của đội mẫu có bài riêng, mã đúng, lưu ý đổi theo địch', () => {
+  for (const id of new Set(COMPS.flatMap((c) => c.core))) assert.ok(G.HERO[id], id);
+  for (const [id, h] of Object.entries(G.HERO)) {
+    assert.ok(map[id] && h.tips.length && h.fear, id);
+    for (const [x, why] of h.items) assert.ok(P.byItem[x] && why, `${id}: ${x}`);
+    for (const x of h.mates) assert.ok(map[x] && x !== id, `${id}: ${x}`);
+    for (const x of Object.keys(h.vs || {})) assert.ok(P.byFoe[x], `${id}: ${x}`);
+  }
+  for (const k of Object.keys(P.KINDS)) assert.ok(G.HERO_KIND[k].tips.length, k);
+  for (const c of COMPS) for (const id of c.core) {
+    const on = C.layout(DATA, c), x = P.heroOf(DATA, c, on, id);
+    assert.ok(x.own && x.rows.length, id);
+    assert.ok(!x.more.some((y) => x.items.some((z) => z.id === y.id)), id);
+  }
+  const c = COMPS.find((x) => x.id === 's-heli'), on = C.layout(DATA, c);
+  assert.equal(P.heroOf(DATA, c, on, 'helicopter').vs.length, 0);
+  assert.equal(P.heroOf(DATA, c, on, 'helicopter', ['hunter', 'mage']).vs[0].name, 'Hunter');
+  assert.equal(P.heroOf(DATA, c, on, 'bobo').own, false);
+});
 test('gợi ý đội hình theo quân, đồ, đội địch', () => {
   const top = (x) => P.recommend(DATA, { ...m0(), ...x }, COMPS)[0].comp.id;
   assert.equal(top({ own: { venom: 5, ronin: 3, hawk: 3 } }), 's-venom');

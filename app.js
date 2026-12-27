@@ -217,12 +217,26 @@
     return `${foes().map(one).join('')}${rank.length ? `<h3>Đội khác hợp hơn khi gặp địch này</h3>${rank.map((x) => `<div class="row"><span><b>${esc(x.comp.name)}</b><br><span class="hi">${esc(x.why.join('. '))}</span>${x.bad.length ? `<br><span class="err">${esc(x.bad.join('. '))}</span>` : ''}</span><button data-use="${esc(x.comp.id)}">Đổi sang</button></div>`).join('')}` : ''}<div class="acts"><button data-pick>Đổi đội địch</button></div>`;
   }
   // Đội hình: chủ lực trước, rồi quân bảo vệ, quân hỗ trợ, quân thay thế
+  const HANG = ['đầu', 'hai', 'ba', 'cuối'];
+  let how = null; // chủ lực đang mở phần cách dùng, null: con đầu tiên, '': đóng hết
+  function heroHtml(c, on, id) {
+    const x = Plan.heroOf(db(), c, on, id, foes()), map = C.byId(db());
+    const it = (y) => `<li>${itemImg(y.id)}<span><b>${esc(itemOf(y.id).name)}</b> <small>${esc(y.why)}</small></span></li>`, part = (name, html) => (html ? `<div class="todo"><b>${name}</b><div>${html}</div></div>` : '');
+    return `<div class="how">${x.own ? '' : '<p class="dim">Tướng này chưa có bài riêng nên đây là lời khuyên chung theo kiểu đánh.</p>'}
+      ${part('Đứng', `${esc(x.pos)}<small>Trên bàn này: hàng ${x.rows.map((r) => HANG[r]).join(', ')}</small>`)}
+      ${part('Cách đánh', `<ul>${x.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
+      ${part('Đồ', x.items.length ? `<ul class="howIt">${x.items.map(it).join('')}</ul>` : '')}
+      ${part(x.items.length ? 'Món khác' : 'Đồ hợp', x.more.length ? `<ul class="howIt">${x.more.map(it).join('')}</ul>` : '')}
+      ${part('Đi cùng', x.mates.length ? `<div class="gom">${x.mates.map((m) => `<${m.on ? `button data-see="${esc(m.id)}"` : 'span'} class="mate">${face(map[m.id])}<span>${esc(map[m.id].name)}<small>${m.on ? 'Đã có trên bàn' : 'Quân thay thế'}</small></span></${m.on ? 'button' : 'span'}>`).join('')}</div>` : '')}
+      ${part('Sợ gì', esc(x.fear))}
+      ${x.vs.map((v) => part(`Gặp ${esc(v.name)}`, `<span class="hi">${esc(v.text)}</span>`)).join('')}</div>`;
+  }
   function teamHtml() {
     const c = comp(), on = board(), map = C.byId(db()), gear = gearOf(c, on), r = Plan.roster(db(), c, on);
     const row = (x, hero) => `<button class="row man ${hero ? 'hero' : ''}" data-see="${esc(x.id)}">${face(map[x.id], goalStar(c, x.id))}<span><b>${hero ? '♛ ' : ''}${esc(map[x.id].name)}${x.count > 1 ? ` ×${x.count}` : ''}</b> <small class="dim">${role(c, x.id).replace('♛ Chủ lực, ', '')}</small><br><span class="dim">${esc(x.what)}</span>${x.need?.length ? `<br><span class="need2">Giữ ${esc(x.need.join(', '))}</span>` : ''}${gear[x.id] ? `<span class="its">${gear[x.id].map(itemImg).join('')}</span>` : ''}</span></button>`;
     const spare = (x) => `<div class="row man">${face(map[x.id])}<span><b>${esc(map[x.id].name)}</b><br><span class="dim">${esc(x.what)}</span>${x.up.length ? `<br><span class="need2">Thêm vào được ${esc(x.up.join(', '))}</span>` : ''}</span></div>`;
     const part = (name, note, l, f) => (l.length ? `<h3>${name} <small class="dim">${note}</small></h3><div class="men">${l.map(f).join('')}</div>` : '');
-    return `${part('Chủ lực', 'dồn sao và đồ vào đây trước', r.core, (x) => row(x, true))}${part('Bảo vệ chủ lực', 'đỡ đòn, khống chế', r.guard, (x) => row(x))}${part('Hỗ trợ và sát thương phụ', '', r.help, (x) => row(x))}${part('Thay thế', 'dùng khi chưa đủ quân hoặc còn ô trống', r.spare, spare)}`;
+    return `${part('Chủ lực', 'dồn sao và đồ vào đây trước', r.core, (x, k) => { const open = how === null ? !k : how === x.id; return `<div class="heroBox">${row(x, true)}<button class="howBtn" data-how="${open ? '' : esc(x.id)}" aria-expanded="${open}">${open ? 'Thu gọn' : `Cách dùng ${esc(map[x.id].name)} tối ưu`} <i>${open ? '▴' : '▾'}</i></button>${open ? heroHtml(c, on, x.id) : ''}</div>`; })}${part('Bảo vệ chủ lực', 'đỡ đòn, khống chế', r.guard, (x) => row(x))}${part('Hỗ trợ và sát thương phụ', '', r.help, (x) => row(x))}${part('Thay thế', 'dùng khi chưa đủ quân hoặc còn ô trống', r.spare, spare)}`;
   }
   function gearHtml() {
     const c = comp(), on = board(), map = C.byId(db()), gear = gearOf(c, on), want = Plan.wantOf(db(), c, on, foes());
@@ -244,7 +258,7 @@
 
   let shown = S.compId; // đổi sang đội khác thì bắt đầu lại từ giai đoạn đầu
   function render() {
-    if (shown !== S.compId) { shown = S.compId; S.stage = 0; sel = syn = null; store(); }
+    if (shown !== S.compId) { shown = S.compId; S.stage = 0; sel = syn = how = null; store(); }
     const c = comp(), map = C.byId(db()), on = board(), gear = gearOf(c, on), traits = C.traits(db(), on), focus = traits.find((x) => x.group === syn);
     const head = (c.core || []).filter((id) => map[id]).slice(0, 1).map((id) => face(map[id])).join('');
     $('comp').innerHTML = `${head}<span><small>Đội của bạn</small><b>${esc(c.name)}</b></span>`;
@@ -267,6 +281,7 @@
     if (!t) return;
     if (t.t && !e.target.closest('#tabs')) { tab = t.t; render(); toTop(); }
     else if (t.see) { sel = sel === t.see && e.target.closest('#board') ? null : t.see; syn = null; if (!$('board').offsetParent) tab = 'board'; render(); }
+    else if ('how' in t) { how = t.how; render(); }
     else if (t.s) { syn = syn === t.s ? null : t.s; render(); }
     else if (t.stage) { S.stage = +t.stage; save(); render(); toTop(); }
     else if (t.foe) { const y = $('side').scrollTop; setFoes(flip(foes(), t.foe)); $('side').scrollTop = y; }
@@ -636,7 +651,7 @@
         (e) => { q = e.target.value.trim().toLowerCase(); $('dList').innerHTML = list(); });
     } else if (tab === 'help') {
       const li = (h, t) => `<div class="row"><span><b>${h}</b><br><span class="dim">${t}</span></span></div>`;
-      sheet('Cách dùng', `${tabs(tab)}<h3>Trong trận</h3>${li('Nên chơi đội nào?', 'Chạm đồ, quân, tướng 5$, thánh vật đang có. App xếp hạng ba đội hợp nhất và nói lý do. Sang trận mới thì chạm Bỏ chọn hết ở cuối bảng.')}${li('Đội của bạn', 'Chạm để chọn. Phần Giai đoạn mở đầu bằng việc cần làm với chủ lực, rồi cho biết lúc nào lên cấp, lúc nào roll, cấm gì, gom con nào, lấy đồ gì. Qua giai đoạn mới thì chạm mốc tiếp theo.')}${li('Đội địch', 'Chọn các đội đang gặp. Phần Khắc chế chỉ cách đánh, quân nên thêm và đồ trị, danh sách đồ cũng xếp lại theo địch.')}${li('Chạm một quân trên bàn', 'Xem vai trò và đồ của quân đó. Chạm một tộc hệ để xem tác dụng.')}
+      sheet('Cách dùng', `${tabs(tab)}<h3>Trong trận</h3>${li('Cách dùng chủ lực', 'Tab Đội hình: chỗ đứng, cách đánh, đồ kèm lý do, quân đi cùng, điểm yếu. Chọn đội địch để có thêm lưu ý riêng.')}${li('Nên chơi đội nào?', 'Chạm đồ, quân, tướng 5$, thánh vật đang có. App xếp hạng ba đội hợp nhất và nói lý do. Sang trận mới thì chạm Bỏ chọn hết ở cuối bảng.')}${li('Đội của bạn', 'Chạm để chọn. Phần Giai đoạn mở đầu bằng việc cần làm với chủ lực, rồi cho biết lúc nào lên cấp, lúc nào roll, cấm gì, gom con nào, lấy đồ gì. Qua giai đoạn mới thì chạm mốc tiếp theo.')}${li('Đội địch', 'Chọn các đội đang gặp. Phần Khắc chế chỉ cách đánh, quân nên thêm và đồ trị, danh sách đồ cũng xếp lại theo địch.')}${li('Chạm một quân trên bàn', 'Xem vai trò và đồ của quân đó. Chạm một tộc hệ để xem tác dụng.')}
         <h3>Nhiều máy</h3>${li('Đồng bộ', 'Đội hình tự lưu lên server. Muốn máy khác thấy cùng đội thì sao chép link ở bảng Đồng bộ rồi mở ở máy kia, hoặc nhập mã.')}
         <h3>Khi xếp bàn</h3>${li('Kéo quân', 'Từ dãy dưới lên bàn để thêm, sang ô khác để đổi chỗ, ra ngoài để bỏ. Trong lúc kéo, dải tộc hệ hiện sẵn mốc được hoặc mất.')}${li('Dấu + trên tướng', 'Đưa con này lên bàn là tộc hệ đó lên mốc 3 quân trở lên.')}${li('Chạm một tộc hệ', 'Sáng các quân thuộc tộc đó và lọc ra tướng còn thêm được.')}
         ${li('Tự điền', 'Chỉ cần kéo quân lên bàn. Sao, đồ, talent, cấm và cấp roll tự điền, chạm dòng "Tự điền" để sửa.')}
