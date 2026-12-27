@@ -332,6 +332,56 @@
     },
   };
   // Đội tự tạo: nhịp chơi chung của nguồn theo cấp roll.
+  // Vai trò từng tướng, tóm từ danh sách quân cờ 6/12/2026 của cùng tác giả.
+  // Chữ đầu: t đỡ đòn, c khống chế, d sát thương, h hỗ trợ, s triệu hồi.
+  const ROLES = Object.fromEntries(Object.entries({
+    'redaxe-chief': 't Đứng trước, khiêu khích', 'tusk-champion': 'c Đứng trước, làm choáng', bobo: 'h Tăng sát thương của quân triệu hồi', unicorn: 'c Giảm tốc đánh diện rộng',
+    'desperate-doctor': 'c Làm choáng', defector: 'c Khóa hành động', 'fortune-teller': 'h Giúp đồng đội sống lâu', 'evil-knight': 't Khiên và sát thương phép diện rộng', 'the-source': 'h Hồi năng lượng cho cả đội',
+    'winter-chiropteran': 'h Hồi máu', 'soul-taker': 'd Sát thương phép một mục tiêu, kiếm thêm vàng', 'sky-breaker': 'c Làm choáng', 'heaven-bomber': 'd Sát thương phép', 'shining-archer': 'c Choáng địch ở xa nhất',
+    'carnation-elf': 'c Trói chân', 'light-spirit': 'c Giảm tốc đánh, chặn hồi máu', 'god-of-war': 't Đứng trước đỡ đòn', brewmaster: 'c Giảm chính xác diện rộng', 'sun-chaser-samurai': 'c Làm choáng',
+    'unknown-horror': 'c Trói chân', 'penitent-bishop': 'h Lan sát thương sang địch bên cạnh', hawk: 'd Đánh theo mỗi khi đồng đội dùng kỹ năng', 'stone-spirit': 'c Làm choáng, chết thì tăng máu vĩnh viễn',
+    swordman: 'd Sát thương phép diện rộng', 'skull-hunter': 's Triệu hồi', 'lava-shaman': 'd Sát thương chuẩn diện rộng, câm lặng', 'frost-knight': 't Sát thương phép kéo dài quanh mình', 'underworld-enforcer': 'd Miễn sát thương vật lý khi dùng kỹ năng',
+    'resentful-murk': 'h Đổi chỗ với một quân lúc vào trận', abyssalcrawler: 'd Hút tốc đánh, gánh sát thương', 'deep-voice': 'c Ru ngủ diện rộng', 'flame-wizard': 'd Sát thương một mục tiêu', 'dwarf-sniper': 'd Bắn xa một mục tiêu, gánh sát thương',
+    ripper: 'd Sát thương chuẩn diện rộng', 'hell-knight': 't Đứng trước, kỹ năng bị động', grimtouch: 'c Vào trận làm chậm tốc đánh và hồi năng lượng', 'wind-ranger': 'c Choáng diện rộng', 'light-blade': 'd Chém diện rộng, gánh sát thương',
+    'light-dragon': 'd Sát thương phép diện rộng', 'wisper-seer': 's Triệu hồi', 'goddess-of-light': 'h Hồi máu diện rộng', 'ancient-dominator': 'h Tăng tốc đánh đội mình, giảm của địch', 'sand-queen': 'd Sát thương phép diện rộng',
+    'dark-lord': 'd Sát thương phép diện rộng, trâu', 'gem-artisan': 'd Sát thương chuẩn', 'sacred-lancer': 'd Gánh sát thương', 'ghost-kid': 'c Kéo quân xa nhất lại và làm choáng', 'egersis-ranger': 'c Đẩy lùi',
+    'eclipse-of-darkness': 'h Hút máu tối đa của địch cho đội mình', 'abyssal-guard': 'c Choáng diện rộng', werewolf: 's Triệu hồi', 'avenge-knight': 't Phản đòn', umbra: 's Gọi hai con biết làm choáng', venom: 'd Sát thương phép một mục tiêu, giảm tốc đánh',
+    'shadow-devil': 'd Sát thương phép diện rộng', 'fallen-witcher': 'h Biến đồng đội gần đó thành bản sao', 'warpwood-sage': 't Đứng trước, hồi máu diện rộng', 'qin-xuan': 'd Sát thương phép diện rộng, gánh sát thương', 'dark-spirit': 'd Sát thương chuẩn diện rộng',
+    'thunder-spirit': 'd Sát thương phép diện rộng', 'grand-herald': 'h Chép kỹ năng', 'lord-of-sand': 'c Choáng và sát thương phép diện rộng', 'poisonous-worm': 's Triệu hồi', 'sun-chaser-shaman': 'c Choáng diện rộng', 'mist-phantom-king': 'c Vào trận làm câm lặng, mù diện rộng',
+    'goddess-of-war': 'c Choáng diện rộng', 'ogre-mage': 'h Giúp đồng đội dùng kỹ năng liên tiếp', ronin: 'd Bắt buộc có khi chơi Watcher', 'cave-prodigy': 'h Hồi sinh quân đã chết', 'redfox-swordsman': 'd Sát thương vật lý diện rộng', razorclaw: 's Triệu hồi',
+    'space-walker': 'd Đánh diện rộng kèm choáng', nightmare: 'd Dùng kỹ năng nhanh, đấu tay đôi tốt', 'dark-mage': 'd Phép nảy ra cả đội địch', siren: 'c Hóa đá diện rộng', 'pirate-captain': 'c Choáng diện rộng', 'dragon-knight': 'd Gánh sát thương', 'tortola-elder': 'd Sát thương phép diện rộng, gánh sát thương',
+    'cannon-granny': 'd Giảm giáp địch, gánh sát thương', venomancer: 'h Giảm giáp diện rộng, tăng tốc đánh', 'doom-arbiter': 'c Khóa kỹ năng, chặn hồi máu', 'soul-devourer': 'd Sát thương chuẩn một mục tiêu', shadowcrawler: 'd Né kỹ năng, chí mạng', 'taboo-witcher': 'd Đốt năng lượng, phép diện rộng, gánh sát thương',
+    'fire-spirit': 'd Bắn tia lửa lúc vào trận', 'spider-queen': 's Triệu hồi, giảm chính xác', 'thorn-predator': 'c Phản đòn, làm choáng', 'ember-blade': 'd Sát thương vật lý diện rộng', 'thunder-sage': 'd Sát thương phép diện rộng', 'jade-army': 'd Đánh diện rộng, làm choáng', 'yin-strategist': 'd Sát thương phép diện rộng',
+    'evernight-watcher': 'c Choáng diện rộng', khan: 't Đứng trước, để đủ Horn 4', 'the-exile': 'd Gánh sát thương. Hai hàng trước là Warrior, hai hàng sau là Assassin', 'omen-of-disaster': 'c Triệu hồi, làm choáng', 'storm-shaman': 'd Phép diện rộng, câm lặng', 'mountain-chief': 'c Choáng diện rộng',
+    berserker: 'd Sát thương vật lý diện rộng', 'soul-reaper': 'd Kết liễu bằng kỹ năng', 'soul-blade': 'd Tạo phân thân mang cả đồ đang đeo', isolde: 'h Hồi sinh tại chỗ đồng đội đứng gần', 'tsunami-stalker': 'c Choáng diện rộng', 'argali-knight': 'h Tăng giáp, kháng phép, xóa hiệu ứng xấu cho đồng đội',
+    'frostblaze-dragon': 'd Sát thương phép diện rộng', helicopter: 'd Bắn vật lý diện rộng, gánh sát thương', devastator: 'd Sát thương vật lý diện rộng', 'rogue-guard': 'd Tăng sát thương quân Demon', 'phantom-queen': 'c Gây rối loạn diện rộng', 'shining-assassin': 'd Đánh thường diện rộng, gánh sát thương',
+    'the-scryer': 'd Dùng kỹ năng ngẫu nhiên', 'water-spirit': 'd Máu cao thì đánh nhanh, máu thấp thì trâu', 'god-of-thunder': 'd Phép theo phần trăm máu, gánh sát thương', 'primeval-whisper': 'd Sát thương phép diện rộng', 'empress-light': 'd Gánh sát thương', 'duke-janus': 'h Mỗi trận có ba hệ ngẫu nhiên', 'fel-titan': 's Gọi cổng quỷ lúc vào trận',
+    'strange-egg': 'h Thay cho bản còn thiếu của mọi tướng khi lên sao',
+  }).map(([k, v]) => [k, { tag: v[0], text: v.slice(2) }]));
+
+  // Chủ lực: temp là quân cầm đồ tạm khi chưa có chủ lực, fail là cách xử lý khi không ra chủ lực. Ghi theo các bài hướng dẫn.
+  const CORES = {
+    's-hunter': { fail: 'Tới vòng 20 chưa 3★ vẫn lên cấp 7, rồi roll tiếp ở cấp 7. Skull Hunter 3★ gánh tạm được.' },
+    's-knight': { fail: 'Light Blade không về thì Cannon Granny 3★ làm chủ lực thay.' },
+    's-wings': { fail: 'Qin Xuan chưa 3★ thì ở lại cấp 7. Có Taboo Witcher 2★ thì chia đồ cho nó gánh cùng.' },
+    's-dragon-god': { temp: ['pirate-captain', 'light-dragon'], fail: 'Chưa có Tortola Elder 2★ thì chưa lên cấp 10. Knight 6 hoặc Mage với Watcher giữ máu trong lúc tìm.' },
+    's-dragon-soul': { temp: ['dragon-knight', 'light-dragon'], fail: 'Chưa ra Soul Blade thì Tortola Elder 2★ gánh trước, rồi chuyển đồ sau.' },
+    's-assassin': { fail: 'Bài xấu thì chỉ cần Abyssalcrawler 3★, bỏ hai con còn lại.' },
+    's-cave': { fail: 'Storm Shaman 2★ thay được Swordman làm chủ lực ở cuối trận.' },
+    's-mage': { fail: 'Thunder Spirit chưa 3★ thì ở lại cấp 7. Cuối trận Taboo Witcher gánh cùng.' },
+    's-venom': { fail: 'Đồ của Venom đủ rồi thì chuyển món dư cho Ronin, Dark Spirit.' },
+    's-warrior': { temp: ['sacred-lancer', 'swordman'], fail: 'Chưa có The Exile thì Sacred Lancer gánh. Địch dùng phép thì Sacred Lancer có khi còn tốt hơn.' },
+    's-knight-star': { temp: ['light-blade', 'hell-knight'], fail: 'Con nào trong ba chủ lực lên 2★ trước thì dồn đồ cho con đó. Space Walker cũng gánh được.' },
+    's-knight-ice': { fail: 'Tới vòng 20 chưa 3★ vẫn lên cấp 7. Không có The Exile thì Cannon Granny gánh cùng.' },
+    's-heli': { temp: ['skull-hunter', 'dwarf-sniper'], fail: 'Không có Helicopter trong trận thì đừng đi đội này. Đang chờ thì giữ Hunter 6, Beast 4.' },
+    's-wings-pure': { fail: 'Taboo Witcher, Shining Assassin hoặc Water Spirit gánh thay được khi lên 2★.' },
+    's-divinity': { temp: ['pirate-captain'], fail: 'Chưa có quân 5$ thì Pirate Captain gánh, hoặc ra Divinity 4, Priest 4. Chưa có Eternity và Ancient Dragon Horn thì chưa chuyển.' },
+    's-civet': { temp: ['pirate-captain'], fail: 'Vòng 25 chưa có Empress Light thì chơi luôn Warrior 9 hoặc Knight 6.' },
+    's-insect': { temp: ['pirate-captain', 'cave-prodigy'], fail: 'Vòng 15 vẫn không có Mother Egg thì chơi tiếp đội đang có.' },
+    's-shaman': { temp: ['lava-shaman'], fail: 'Chưa đủ Shaman thì ra Horn 2, Shaman 3 hoặc Wizard 4, Shaman 6 để chờ.' },
+    's-primordial': { fail: 'Cannon Granny hoặc Space Walker gánh thay được. Chưa có con nào sắp 3★ thì khoan chuyển.' },
+  };
+
   // Dấu hiệu nên đi đội này, cùng nguồn. items: đồ có sớm. fives: tướng 5$ có trong trận. ups: quân về nhiều.
   // need: bắt buộc phải có. avoid: tướng 5$ có trong trận thì không nên. low: hợp khi máu thấp, bài xấu. late: chỉ để chuyển sang cuối trận.
   const SIGNS = {
@@ -376,6 +426,6 @@
       { at: 'Cuối trận', r: [30, 99], head: 'Lên cấp hoặc tìm 3★', up: 'Dư tiền thì lên cấp để thêm tộc hệ', roll: 'Roll khi còn tướng chính chưa đủ sao', play: 'Thêm quân 5$', late: true },
     ],
   };
-  const API = { GUIDES, BY_ROLL, SIGNS };
+  const API = { GUIDES, BY_ROLL, SIGNS, ROLES, CORES };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Guide = API;
 })(this);

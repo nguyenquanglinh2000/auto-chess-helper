@@ -18,6 +18,7 @@ Trang web hướng dẫn chơi Auto Chess (Dragonest/Drodo): chọn đội của
 - `app.js`, `style.css`, `index.html`: giao diện.
 
 ## Cần biết
+- Hướng dẫn xoay quanh chủ lực: mỗi giai đoạn mở đầu bằng việc cần làm với chủ lực, món của chủ lực đứng trước, lệnh cấm ghi rõ giúp chủ lực dễ ra hơn bao nhiêu. Vai trò từng tướng và quân cầm đồ tạm nằm trong `guide.js` (`ROLES`, `CORES`).
 - "Nên chơi đội nào?" chấm điểm theo dấu hiệu trong bài gốc: đồ vòng 3, quân về nhiều, tướng 5$ có trong trận, thánh vật vòng 10, máu, đội địch. Dấu hiệu lấy từ nguồn, trọng số do app tự đặt.
 - Khoảng vòng của từng giai đoạn là gần đúng, bài gốc chủ yếu chia theo cấp. Cấm, tướng cần gom, đồ và talent lấy từ đội hình nên sửa đội hình thì hướng dẫn đổi theo.
 - Đổi chủ lực hoặc cấp roll của đội mẫu thì bài hướng dẫn riêng không còn đúng, app chuyển sang nhịp chơi chung.

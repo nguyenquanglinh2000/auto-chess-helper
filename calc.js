@@ -238,7 +238,7 @@
     };
   }
 
-  const API = { COPIES, ROLL_COST, LEGENDS_PER_MATCH, synergies, inGroup, left, tierTotal, slotChance, shopChance, need, shopsNeeded, targetInfo, banCost, bottleneck, rankBans, byId, oddsAt, idOf, freeCell, layout, fits, traits, traitDiff, talentTips, groupPieces };
+  const API = { isFront, COPIES, ROLL_COST, LEGENDS_PER_MATCH, synergies, inGroup, left, tierTotal, slotChance, shopChance, need, shopsNeeded, targetInfo, banCost, bottleneck, rankBans, byId, oddsAt, idOf, freeCell, layout, fits, traits, traitDiff, talentTips, groupPieces };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.Calc = API;
 })(this);

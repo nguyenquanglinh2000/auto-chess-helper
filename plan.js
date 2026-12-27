@@ -62,7 +62,11 @@
       const auto = I.ITEMS.filter((x) => x.rar === rar && x.id !== 'vampire-mask' && fit(x) >= 20).sort((a, b) => fit(b) - fit(a)).map((x) => x.id);
       const own = held.filter((id) => byItem[id].rar === rar), base = plan ? [...(comp.items ? own : []), ...plan.want[rar], ...own] : [...own, ...auto.slice(0, 5)];
       const rest = rar === 'R' ? ['rest-crystal', ...base] : base; // Resting Crystal: có là lấy, đội nào cũng vậy
-      return [rar, [...new Set([...Object.keys(vs).sort((a, b) => vs[b].length - vs[a].length), ...rest])].map((id) => ({ id, vs: vs[id] || [] }))];
+      // Món của chủ lực đứng trước món của quân khác. who: người nên đeo
+      const gear = itemsOf(db, comp, board, foes), who = (id) => (comp.core || []).find((x) => gear[x]?.includes(id)) || Object.keys(gear).find((x) => gear[x].includes(id)) || holder(db, comp, board, id);
+      const turn = (id) => { const k = (comp.core || []).findIndex((x) => gear[x]?.includes(id)); return id === 'rest-crystal' ? -1 : k < 0 ? 9 : k; };
+      const order = [...rest].sort((a, b) => turn(a) - turn(b));
+      return [rar, [...new Set([...Object.keys(vs).sort((a, b) => vs[b].length - vs[a].length), ...order])].map((id) => ({ id, vs: vs[id] || [], who: id === 'rest-crystal' ? null : who(id) }))];
     }));
   }
   const recastOf = (comp) => I.PLANS[comp.id]?.recast || 'UR';
@@ -125,17 +129,74 @@
     const s = samples.find((x) => x.id === comp.id), g = G.GUIDES[comp.id];
     return s && g && s.roll === comp.roll && s.core[0] === comp.core?.[0] ? g : null;
   }
+  // ---------- Chủ lực ----------
+  const coreOf = (db, comp, board) => { const map = C.byId(db), on = new Set(board.map((x) => x.id)); return (comp.core || []).filter((id) => map[id] && on.has(id)); };
+  // Việc cần làm với chủ lực ở giai đoạn k
+  function coreLine(db, comp, board, list, k, samples) {
+    const map = C.byId(db), core = coreOf(db, comp, board), nm = (l) => l.map((id) => map[id].name).join(', ');
+    const main = core.filter((id) => comp.targets[id]), next = core.filter((id) => !comp.targets[id]), info = guideOf(comp, samples) ? G.CORES[comp.id] : null;
+    if (!core.length) return null;
+    const lead = main.length ? main : core, first = list.findIndex((x) => x.gom), last = list.findLastIndex((x) => x.gom), x = list[k], out = [];
+    if (k < first) {
+      const five = lead.filter((id) => map[id].cost === 5), low = lead.filter((id) => map[id].cost < 5);
+      if (low.length) out.push(`Thấy ${nm(low)} thì mua giữ, đừng bán.`);
+      if (five.length) out.push(`Xem trận này có ${nm(five)} trong danh sách tướng 5$ không.`);
+      const temp = (info?.temp || []).filter((id) => map[id]);
+      if (temp.length) out.push(`Chưa có thì để ${nm(temp)} cầm đồ tạm.`);
+    } else if (k <= last) {
+      const star = comp.targets[lead[0]] || 2, same = lead.filter((id) => (comp.targets[id] || 2) === star);
+      out.push(k === first ? `Tìm ${nm(same.slice(0, 1))} ${star}★ trước mọi quân khác${same.length > 1 ? `, rồi tới ${nm(same.slice(1))}` : ''}. Có rồi thì dồn đồ sang.` : `${nm(same)} chưa ${star}★ thì tìm tiếp, đủ rồi mới lo quân khác.`);
+      if (next.length && comp.roll < 9) out.push(`Gặp ${nm(next)} thì mua giữ.`);
+    } else if (x.late) {
+      if (next.length) out.push(`${nm(next)} lên 2★ thì chia đồ, cùng gánh với ${nm(lead)}.`);
+      // Bài gốc nêu đích danh quân cần 3★ thì chỉ nhắc chủ lực có tên trong đó
+      const told = db.pieces.some((p) => x.roll.includes(p.name)), big = core.filter((id) => map[id].cost === 4 && (!told || x.roll.includes(map[id].name)));
+      if (big.length && /3★/.test(x.roll + x.head)) out.push(`Từ vòng 35 tìm ${nm(big)} 3★.`);
+      if (!out.length) out.push(`Đồ mới vẫn đưa cho ${nm(lead)} trước, quân thêm vào là để bảo vệ nó.`);
+    } else {
+      out.push(`Đồ mới đưa cho ${nm(lead)} trước.`);
+      if (next.length) out.push(`Gặp ${nm(next)} thì mua giữ.`);
+    }
+    return { ids: core, text: out.join(' ') };
+  }
+  // Lệnh cấm giúp ra chủ lực nhiều hơn bao nhiêu. keep: nhóm không được cấm vì có chủ lực
+  function banInfo(db, comp, board) {
+    const map = C.byId(db), core = coreOf(db, comp, board), m = { ...empty(comp.roll), legends: core.filter((id) => map[id].cost === 5) };
+    const keep = [...new Set(core.flatMap((id) => C.synergies(map[id])))].filter((g) => db.synergies[g] && g !== 'Armed Stance'), group = comp.noBan ? null : comp.srcBan || null;
+    const up = group ? [...core, ...Object.keys(comp.targets)].filter((id, k, l) => map[id] && l.indexOf(id) === k).map((id) => ({ id, from: C.slotChance(db, m, map[id], { ban: null }), to: C.slotChance(db, m, map[id], { ban: group }) })).filter((x) => x.from && x.to / x.from > 1.005) : [];
+    const best = up.find((x) => core.includes(x.id)) || up[0] || null;
+    return { group, keep, cost: group ? C.banCost(db, m, group) : 0, id: best?.id || null, gain: best ? best.to / best.from - 1 : 0, core: !!best && core.includes(best.id) };
+  }
+
+  // ---------- Danh sách quân của đội ----------
+  // Chủ lực, quân che chắn và khống chế, quân hỗ trợ và sát thương phụ, quân thay thế. need: tộc hệ mất đi nếu bỏ con này
+  function roster(db, comp, board) {
+    const map = C.byId(db), core = coreOf(db, comp, board), ids = [...new Set(board.map((x) => x.id))], tag = (id) => G.ROLES[id]?.tag || { t: 't', h: 'h' }[kindOf(map[id])] || 'd';
+    const row = (id) => {
+      const lost = C.traitDiff(db, board, board.filter((x) => x.id !== id)).filter((x) => x.to < x.from).map((x) => `${x.group} ${x.show[x.from - 1]}`);
+      return { id, what: G.ROLES[id]?.text || '', need: lost, count: board.filter((x) => x.id === id).length };
+    };
+    const rest = ids.filter((id) => !core.includes(id)), guard = rest.filter((id) => 'tc'.includes(tag(id)));
+    const spare = [...new Set([...Object.keys(comp.targets), ...(comp.bridge || [])])].filter((id) => map[id] && !ids.includes(id));
+    return { core: core.map(row), guard: guard.map(row), help: rest.filter((id) => !guard.includes(id)).map(row), spare: spare.map((id) => {
+      const up = C.traitDiff(db, board, [...board, { key: id, id, r: C.isFront(map[id]) ? 0 : 3 }]).filter((x) => x.to > x.from).map((x) => `${x.group} ${x.show[x.to - 1]}`);
+      return { id, what: G.ROLES[id]?.text || '', up };
+    }) };
+  }
+
   // Mỗi giai đoạn thêm: nhóm cấm, tướng cần gom, đồ cần lấy theo phẩm, talent rơi vào khoảng vòng đó
   function stages(db, comp, board, foes, samples) {
     const g = guideOf(comp, samples), map = C.byId(db), want = wantOf(db, comp, board, foes), tips = C.talentTips(db, empty(comp.roll), comp);
     const list = g ? g.steps : G.BY_ROLL[comp.roll <= 6 ? 'low' : comp.roll <= 8 ? 'mid' : 'high'];
     const targets = Object.keys(comp.targets).filter((id) => map[id]), late = (comp.late || []).filter((id) => map[id] && !comp.targets[id]);
     const DROPS = [[3, 'N'], [3, 'R'], [15, 'R'], [21, recastOf(comp)], [25, 'SR'], [35, 'SSR']]; // vòng nhận đồ, vòng 21 trở đi là đúc lại
-    return list.map((x) => {
+    return list.map((x, k) => {
       const inside = (r) => r >= x.r[0] && r <= x.r[1];
       return {
         ...x,
+        core: coreLine(db, comp, board, list, k, samples),
         ban: x.ban ? (comp.noBan || !comp.srcBan ? { group: null } : { group: comp.srcBan }) : null,
+        banInfo: x.ban ? banInfo(db, comp, board) : null,
         gom: x.gom ? [...targets.map((id) => ({ id, star: comp.targets[id] })), ...(comp.roll >= 9 ? late.map((id) => ({ id, star: 2 })) : [])] : x.late ? late.map((id) => ({ id, star: 3 })) : [],
         items: [...new Set(DROPS.filter(([r]) => inside(r)).map((d) => d[1]))].map((rar) => ({ rar, recast: rar === recastOf(comp) && inside(21), list: want[rar].slice(0, 4) })).filter((y) => y.list.length),
         talents: [5, 15, 25, 35].filter(inside).map((r) => ({ r, side: r === 5 ? null : tips[r].side, why: tips[r].why })),
@@ -176,15 +237,15 @@
   // ---------- Nên chơi đội nào ----------
   // a: { items, fives, ups: mã đã chạm; relic: 'gom' | 'tien' | ''; low: máu thấp, bài xấu; foes }
   const signOf = (db, comp, samples) => {
-    if (guideOf(comp, samples)) return G.SIGNS[comp.id];
+    if (guideOf(comp, samples) && G.SIGNS[comp.id]) return G.SIGNS[comp.id];
     const map = C.byId(db); // đội tự tạo: dựa vào chính quân của đội
     return { ups: Object.keys(comp.targets).filter((id) => map[id]?.cost < 5), fives: [...new Set(C.layout(db, comp).map((x) => x.id))].filter((id) => map[id].cost === 5) };
   };
-  // Các mục cho người chơi chạm: chỉ những thứ làm thay đổi kết quả
+  // Các mục cho người chơi chạm: đồ làm thay đổi kết quả, và mọi tướng
   function signList(db, comps, samples) {
-    const all = comps.map((c) => signOf(db, c, samples)), map = C.byId(db), of = (k) => [...new Set(all.flatMap((s) => s[k] || []))];
-    const pieces = (l) => l.filter((id) => map[id]).sort((x, y) => map[x].cost - map[y].cost);
-    return { items: of('items'), fives: pieces([...new Set([...of('fives'), ...of('avoid')])]), ups: pieces(of('ups')) };
+    const all = comps.map((c) => signOf(db, c, samples)), of = (k) => [...new Set(all.flatMap((s) => s[k] || []))];
+    const pieces = (f) => db.pieces.filter((p) => !p.hidden && p.id !== 'strange-egg' && f(p)).sort((x, y) => x.cost - y.cost || x.name.localeCompare(y.name)).map((p) => p.id);
+    return { items: of('items'), fives: pieces((p) => p.cost === 5), ups: pieces((p) => p.cost < 5) };
   }
   function suggest(db, a, comps, samples) {
     const map = C.byId(db), nm = (id) => map[id]?.name || byItem[id]?.name || id, names = (l) => l.map(nm).join(', ');
@@ -197,6 +258,10 @@
       if (items.length) { score += 4 + items.length; why.push(`Có ${names(items)}`); }
       if (ups.length) { score += Math.min(8, ups.reduce((t, id) => t + (comp.core?.includes(id) ? 4 : 3), 0)); why.push(`${names(ups)} về nhiều`); }
       if (fives.length) { score += Math.min(7, 2.5 + fives.length * 1.5); why.push(`Trận có ${names(fives)}`); }
+      // Tướng khác đang có mà đội này cũng dùng: quân chính, quân trên bàn, quân thay thế
+      const on = new Set(C.layout(db, comp).map((x) => x.id)), use = (id) => (comp.targets[id] ? 2 : on.has(id) ? 1.2 : comp.bridge?.includes(id) ? 0.6 : 0);
+      const also = [...a.ups, ...a.fives].filter((id) => !ups.includes(id) && !fives.includes(id) && !avoid.includes(id) && use(id));
+      if (also.length) { score += Math.min(6, also.reduce((t, id) => t + use(id), 0)); why.push(`Dùng được ${names(also)}`); }
       if (a.relic) {
         const fit = (a.relic === 'tien') === (comp.roll >= 9);
         score += fit ? 5 : -5;
@@ -233,6 +298,6 @@
     }).sort((a, b) => b.score - a.score);
   }
 
-  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, signList, suggest, bySlot };
+  const API = { MAX_ITEMS, AUTO, KINDS, byItem, byFoe, kindOf, autoItems, itemsOf, wantOf, recastOf, autoFill, applyAuto, banFor, counter, recommend, guideOf, stages, holder, swap, duel, coreOf, banInfo, roster, signList, suggest, bySlot };
   if (node) module.exports = API; else root.Plan = API;
 })(this);

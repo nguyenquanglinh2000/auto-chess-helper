@@ -135,6 +135,27 @@ test('nên chơi đội nào: dấu hiệu đúng mã, theo đúng căn cứ c�
   const mine = { ...COMPS[0], id: 'moi' };
   assert.equal(P.suggest(DATA, { items: [], fives: [], ups: ['bobo'], relic: '', low: false, foes: [] }, [mine], COMPS)[0].why.length, 1);
 });
+test('mọi tướng đều có vai trò và chọn được trong bảng Nên chơi đội nào', () => {
+  assert.deepEqual(Object.keys(G.ROLES).sort(), DATA.pieces.map((p) => p.id).sort());
+  for (const r of Object.values(G.ROLES)) assert.ok('tcdhs'.includes(r.tag) && r.text.length > 3);
+  const l = P.signList(DATA, COMPS, COMPS);
+  assert.equal(l.ups.length + l.fives.length, DATA.pieces.length - 1);
+});
+test('chủ lực: giai đoạn nào cũng nhắc, đồ của chủ lực đứng trước, cấm không chặn chủ lực', () => {
+  assert.deepEqual(Object.keys(G.CORES).sort(), COMPS.map((c) => c.id).sort());
+  for (const c of COMPS) {
+    const on = C.layout(DATA, c), b = P.banInfo(DATA, c, on), gear = P.itemsOf(DATA, c, on), r = P.roster(DATA, c, on);
+    for (const id of G.CORES[c.id].temp || []) assert.ok(map[id], `${c.id}: ${id}`);
+    for (const s of P.stages(DATA, c, on, [], COMPS)) { assert.equal(s.core.ids[0], c.core[0]); assert.ok(s.core.text.length > 10); }
+    assert.ok(!b.group || !b.keep.includes(b.group), c.id);
+    assert.equal(!!b.group, !c.noBan);
+    const want = P.wantOf(DATA, c, on);
+    for (const rar of I.RARITY) { const mine = want[rar].filter((x) => x.who).map((x) => c.core.some((id) => gear[id]?.includes(x.id))); assert.ok(!mine.includes(true) || mine[0], `${c.id} ${rar}`); }
+    // Không quân nào của đội bị bỏ sót
+    const all = [...r.core, ...r.guard, ...r.help, ...r.spare].map((x) => x.id);
+    assert.deepEqual(all.sort(), [...new Set([...on.map((x) => x.id), ...Object.keys(c.targets), ...c.bridge])].sort(), c.id);
+  }
+});
 test('gợi ý đội hình theo quân, đồ, đội địch', () => {
   const top = (x) => P.recommend(DATA, { ...m0(), ...x }, COMPS)[0].comp.id;
   assert.equal(top({ own: { venom: 5, ronin: 3, hawk: 3 } }), 's-venom');
