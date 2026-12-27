@@ -27,7 +27,7 @@ Trang web hướng dẫn chơi Auto Chess (Dragonest/Drodo): chọn đội của
 - Mốc tộc hệ đọc từ ảnh trong game (S37–S40). Chưa kiểm chứng: Goblin, Spirits, Kira, Mech, Martial Artist, Witcher. Witcher của địch và vật phẩm thêm tộc hệ chưa được tính.
 - Tạo đội hình: kéo quân lên bàn là sao, chủ lực, đồ, talent, cấm, cấp roll tự điền. Sửa tay phần nào thì phần đó ngừng tự đổi, bấm Tự điền lại tất cả để về tự động. Đây là quy tắc ước lượng, không phải số liệu tỉ lệ thắng.
 - Đồ: đội mẫu theo bài hướng dẫn, đội tự tạo thì chia theo vai trò của tướng. Mỗi tướng tối đa 6 món là giả định, sửa ở `MAX_ITEMS` trong `plan.js`.
-- Đồng bộ (menu → Đồng bộ): `sync.js` gộp đội hình, `api/sync.mjs` là hàm Vercel lưu vào Upstash Redis. Cần nối kho Redis với project để có `KV_REST_API_URL` và `KV_REST_API_TOKEN`. Kho chỉ giữ dấu băm của mã; dữ liệu tự xóa nếu 400 ngày không dùng.
+- Đồng bộ (menu → Đồng bộ): tự bật khi mở app lần đầu, mỗi máy có một mã riêng, mọi đội tạo, sửa, xóa, nhập đều tự lưu. Link `#ma=...` hoặc mã dùng để nối nhiều máy. `sync.js` gộp đội hình, `api/sync.mjs` là hàm Vercel lưu vào Upstash Redis. Cần nối kho Redis với project để có `KV_REST_API_URL` và `KV_REST_API_TOKEN`. Kho chỉ giữ dấu băm của mã; dữ liệu tự xóa nếu 400 ngày không dùng.
 - Cài như app: `manifest.webmanifest`, `icons/`, `sw.js` (lưu code và ảnh để mở khi mất mạng). Thêm file code hoặc ảnh mới thì thêm vào danh sách trong `sw.js`; `tests/pwa.test.js` báo nếu thiếu.
 - Màn sửa đội hình: danh sách tướng xếp theo Giá (cũng là phẩm), Tộc, Hệ hoặc Gợi ý; trong mỗi nhóm xếp tiếp theo giá, tộc, hệ. Chạm tên đội ở trên để đổi tên, cấp roll, ghi chú, về bàn mẫu hoặc xóa.
 - Dữ liệu theo bản 2.43.2 (12/2026). Tướng Undead và Pandaman 4$ không bán trong shop nên không tính vào tỉ lệ.

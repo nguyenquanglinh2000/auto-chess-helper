@@ -637,7 +637,7 @@
     } else if (tab === 'help') {
       const li = (h, t) => `<div class="row"><span><b>${h}</b><br><span class="dim">${t}</span></span></div>`;
       sheet('Cách dùng', `${tabs(tab)}<h3>Trong trận</h3>${li('Nên chơi đội nào?', 'Chạm đồ, quân, tướng 5$, thánh vật đang có. App xếp hạng ba đội hợp nhất và nói lý do. Sang trận mới thì chạm Bỏ chọn hết ở cuối bảng.')}${li('Đội của bạn', 'Chạm để chọn. Phần Giai đoạn mở đầu bằng việc cần làm với chủ lực, rồi cho biết lúc nào lên cấp, lúc nào roll, cấm gì, gom con nào, lấy đồ gì. Qua giai đoạn mới thì chạm mốc tiếp theo.')}${li('Đội địch', 'Chọn các đội đang gặp. Phần Khắc chế chỉ cách đánh, quân nên thêm và đồ trị, danh sách đồ cũng xếp lại theo địch.')}${li('Chạm một quân trên bàn', 'Xem vai trò và đồ của quân đó. Chạm một tộc hệ để xem tác dụng.')}
-        <h3>Nhiều máy</h3>${li('Bảng Đồng bộ', 'Tạo mã trên một máy, nhập mã đó ở máy kia. Đội hình tự cập nhật khi mở app.')}
+        <h3>Nhiều máy</h3>${li('Đồng bộ', 'Đội hình tự lưu lên server. Muốn máy khác thấy cùng đội thì sao chép link ở bảng Đồng bộ rồi mở ở máy kia, hoặc nhập mã.')}
         <h3>Khi xếp bàn</h3>${li('Kéo quân', 'Từ dãy dưới lên bàn để thêm, sang ô khác để đổi chỗ, ra ngoài để bỏ. Trong lúc kéo, dải tộc hệ hiện sẵn mốc được hoặc mất.')}${li('Dấu + trên tướng', 'Đưa con này lên bàn là tộc hệ đó lên mốc 3 quân trở lên.')}${li('Chạm một tộc hệ', 'Sáng các quân thuộc tộc đó và lọc ra tướng còn thêm được.')}
         ${li('Tự điền', 'Chỉ cần kéo quân lên bàn. Sao, đồ, talent, cấm và cấp roll tự điền, chạm dòng "Tự điền" để sửa.')}
         <h3>Vạch của tộc hệ</h3>${li('Vàng đặc', 'Mốc bàn này đạt được.')}${li('Xám', 'Bàn này chưa tới.')}`, goTab);
@@ -799,31 +799,55 @@
   }
   function syncHtml() {
     const s = S.sync;
-    return s ? `<p>Đang đồng bộ đội hình. Nhập mã này trên máy khác để dùng chung:</p><p class="code">${Sync.showCode(s.code)}</p><p class="dim">Ai có mã đều xem và sửa được, đừng cho người lạ.</p>
-      <div class="acts"><button class="primary" data-sync="copy">Sao chép mã</button><button data-sync="now">Đồng bộ ngay</button><button data-sync="off">Tắt trên máy này</button></div><p id="syncMsg">${syncBusy ? 'Đang đồng bộ…' : syncMsg || (s.at ? `Đã đồng bộ lúc ${new Date(s.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : '')}</p>`
-      : `<p>Dùng chung đội hình giữa điện thoại và máy tính bằng một mã riêng, không cần tài khoản.</p><div class="acts"><button class="primary" data-sync="new">Tạo mã mới</button></div>
-      <label>Đã có mã từ máy khác<input id="syncIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="acts"><button data-sync="join">Dùng mã này</button></div>${S.db ? '<p class="dim">Máy này có sửa thông tin tướng. Dùng mã có sẵn sẽ thay phần sửa đó bằng bản của mã.</p>' : ''}<p id="syncMsg">${syncMsg}</p>`;
+    const join = (label) => `<label>${label}<input id="syncIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><div class="acts"><button data-sync="join">Dùng mã này</button></div>${S.db ? '<p class="dim">Máy này có sửa thông tin tướng. Dùng mã có sẵn sẽ thay phần sửa đó bằng bản của mã.</p>' : ''}`;
+    return s ? `<p>Mọi đội hình tự lưu lên server mỗi khi bạn tạo, sửa, xóa hoặc nhập. Mở link hoặc nhập mã này trên máy khác để dùng chung:</p><p class="code">${Sync.showCode(s.code)}</p><p class="dim">Ai có mã đều xem và sửa được, đừng cho người lạ.</p>
+      <div class="acts"><button class="primary" data-sync="link">Sao chép link</button><button data-sync="copy">Sao chép mã</button><button data-sync="now">Lưu ngay</button><button data-sync="off">Tắt trên máy này</button></div><p id="syncMsg">${syncBusy ? 'Đang lưu…' : syncMsg || (s.at ? `Đã lưu lên server lúc ${new Date(s.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : 'Chưa lưu lần nào')}</p>${join('Chuyển sang mã của máy khác, đội trên máy này được gộp vào')}`
+      : `<p>Đang tắt lưu lên server. Bật lại để đội hình tự lưu và dùng chung được giữa các máy, không cần tài khoản.</p><div class="acts"><button class="primary" data-sync="new">Bật tự lưu</button></div>
+      ${join('Đã có mã từ máy khác')}<p id="syncMsg">${syncMsg}</p>`;
   }
   async function syncTap(t) {
     const k = t.dataset.sync, say = (x) => { $('syncMsg').innerHTML = x; };
-    if (k === 'copy') { let ok = false; try { await navigator.clipboard.writeText(Sync.showCode(S.sync.code)); ok = true; } catch { /* trình duyệt chặn */ } t.textContent = ok ? 'Đã sao chép' : 'Hãy chép bằng tay'; return; }
+    if (k === 'copy' || k === 'link') { let ok = false; try { await navigator.clipboard.writeText(k === 'link' ? `${location.origin}${location.pathname}#ma=${S.sync.code}` : Sync.showCode(S.sync.code)); ok = true; } catch { /* trình duyệt chặn */ } t.textContent = ok ? 'Đã sao chép' : 'Hãy chép mã bằng tay'; return; }
     if (k === 'off') { S.sync = null; syncMsg = 'Đã tắt. Đội hình vẫn còn trên máy này.'; store(); $('syncBox').innerHTML = syncHtml(); return; }
-    if (k === 'now') { say('Đang đồng bộ…'); return sync(); }
+    if (k === 'now') { say('Đang lưu…'); return sync(); }
     const code = k === 'new' ? Sync.newCode() : Sync.readCode($('syncIn').value);
     if (!code) return say('<span class="err">Mã phải đủ 16 ký tự</span>');
+    if (k === 'join' && code === S.sync?.code) return say('Máy này đang dùng mã đó rồi');
     t.disabled = true; say('Đang kiểm tra…');
-    try {
-      const got = await call('GET', code); // thử trước để không bật khi trang chưa sẵn sàng
-      if (k === 'join' && !got.ver) throw new Error('Không thấy dữ liệu của mã này, kiểm tra lại từng ký tự');
-      S.sync = { code, base: {}, db: Sync.sig(plainDb(S.db)), at: 0 }; store(); // vào mã có sẵn thì lấy dữ liệu tướng của mã đó
-      await sync();
-    } catch (e) { t.disabled = false; say(`<span class="err">${esc(e instanceof TypeError ? 'Không có mạng' : e.message)}</span>`); }
+    try { await useCode(code, k === 'join'); } catch (e) { t.disabled = false; say(`<span class="err">${esc(e instanceof TypeError ? 'Không có mạng' : e.message)}</span>`); }
+  }
+  // Chuyển sang một mã. known: mã của máy khác, phải có dữ liệu sẵn
+  async function useCode(code, known) {
+    const got = await call('GET', code); // thử trước để không bật khi trang chưa sẵn sàng
+    if (known && !got.ver) throw new Error('Không thấy dữ liệu của mã này, kiểm tra lại từng ký tự');
+    S.sync = { code, base: {}, db: Sync.sig(plainDb(S.db)), at: 0 }; store(); // vào mã có sẵn thì lấy dữ liệu tướng của mã đó
+    await sync();
+  }
+  // Tự bật khi mở app lần đầu. S.sync là null khi người dùng đã tự tắt thì để yên.
+  function autoSync() {
+    if (S.sync === undefined) { S.sync = { code: Sync.newCode(), base: {}, db: 'chưa có', at: 0 }; store(); }
+    sync();
+  }
+  // Mở bằng link có mã (#ma=...): hỏi trước rồi mới gộp. Phần sau dấu # không gửi lên server.
+  function openLink() {
+    const code = Sync.readCode(new URLSearchParams(location.hash.slice(1)).get('ma') || '');
+    if (location.hash.startsWith('#ma=')) history.replaceState(null, '', location.pathname + location.search);
+    if (!code || code === S.sync?.code) return false;
+    sheet('Dùng chung đội hình', `<p>Link này chứa mã của một máy khác. Nếu dùng chung, đội trên máy này được gộp với máy đó, và cả hai cùng thấy mọi thay đổi về sau.</p><p class="code">${Sync.showCode(code)}</p><p class="dim">Chỉ đồng ý khi đây là link của bạn hoặc của người bạn tin.</p>${S.db ? '<p class="dim">Máy này có sửa thông tin tướng. Phần sửa đó sẽ được thay bằng bản của mã.</p>' : ''}<div class="acts"><button class="primary" data-yes>Dùng chung</button><button data-no>Không, giữ riêng</button></div><p id="linkMsg"></p>`, async (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if ('no' in t.dataset) { $('sheet').close(); return autoSync(); }
+      t.disabled = true; $('linkMsg').textContent = 'Đang gộp…';
+      try { await useCode(code, true); $('sheet').close(); await sync(); } catch (err) { t.disabled = false; $('linkMsg').innerHTML = `<span class="err">${esc(err instanceof TypeError ? 'Không có mạng' : err.message)}</span>`; }
+    });
+    return true;
   }
   addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 
 
   render();
-  sync();
+  if (!openLink()) autoSync();
+  addEventListener('hashchange', openLink);
   if (isSecureContext) navigator.serviceWorker?.register('sw.js').catch(() => {}); // mở được khi mất mạng
 }
